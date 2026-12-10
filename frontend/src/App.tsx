@@ -34,8 +34,31 @@ function getBlogIdFromHash(hash: string): string | null {
   return null;
 }
 
+function getEditorSubRoute(
+  hash: string,
+  pathname?: string
+): { mode: "new" | "edit" | null; postId: string | null } {
+  const source =
+    hash && hash.toLowerCase().includes("editor")
+      ? hash.replace(/^#\/?/, "")
+      : pathname
+      ? pathname.replace(/^\/+/, "")
+      : "";
+  const parts = source.split("/").filter(Boolean);
+  if (parts[0]?.toLowerCase() !== "editor") {
+    return { mode: null, postId: null };
+  }
+  if (parts[1]?.toLowerCase() === "new") {
+    return { mode: "new", postId: null };
+  }
+  if (parts[1]?.toLowerCase() === "edit" && parts[2]) {
+    return { mode: "edit", postId: parts[2].split("?")[0].trim() };
+  }
+  return { mode: null, postId: null };
+}
+
 function resolvePageFromHash(hash: string, pathname?: string): AppPage {
-  if (pathname && pathname.toLowerCase().replace(/\/+$/, "") === "/editor") {
+  if (pathname && pathname.toLowerCase().replace(/\/+$/, "").startsWith("/editor")) {
     return "editor";
   }
   if (!hash) return "home";
@@ -70,6 +93,16 @@ export default function App() {
     return null;
   });
 
+  const [editorRoute, setEditorRoute] = useState<{
+    mode: "new" | "edit" | null;
+    postId: string | null;
+  }>(() => {
+    if (typeof window !== "undefined") {
+      return getEditorSubRoute(window.location.hash, window.location.pathname);
+    }
+    return { mode: null, postId: null };
+  });
+
   const [isNavigating, setIsNavigating] = useState(false);
 
   // Set default homepage metadata
@@ -96,6 +129,7 @@ export default function App() {
 
       setCurrentPage(resolved);
       setBlogPostId(detectedBlogId);
+      setEditorRoute(getEditorSubRoute(hash, window.location.pathname));
       trackPageView(hash || "/");
 
       const timer = setTimeout(() => setIsNavigating(false), 280);
@@ -199,6 +233,8 @@ export default function App() {
             <TermsPage onNavigateHome={() => handleNavigate("home", "hero")} />
           ) : currentPage === "editor" ? (
             <EditorPage
+              editorMode={editorRoute.mode}
+              editPostId={editorRoute.postId}
               onNavigateHome={() => handleNavigate("home", "hero")}
               onNavigateBlog={() => handleNavigate("blog")}
             />

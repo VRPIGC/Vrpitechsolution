@@ -83,15 +83,13 @@ export default function BlogPage({ onNavigateHome }: { onNavigateHome?: () => vo
   }, [loadBlogs]);
 
   const handleOpenCreate = () => {
-    setEditingPost(null);
-    setIsEditorOpen(true);
+    window.location.hash = "/editor/new";
   };
 
   const handleOpenEdit = (e: React.MouseEvent, post: BlogPost) => {
     e.preventDefault();
     e.stopPropagation();
-    setEditingPost(post);
-    setIsEditorOpen(true);
+    window.location.hash = `/editor/edit/${post.id}`;
   };
 
   const handleRequestDelete = (e: React.MouseEvent, post: BlogPost) => {

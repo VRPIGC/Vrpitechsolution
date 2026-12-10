@@ -359,7 +359,9 @@ export default function BlogPostPage({
               <>
                 <button
                   type="button"
-                  onClick={() => setIsEditorOpen(true)}
+                  onClick={() => {
+                    window.location.hash = `/editor/edit/${post.id}`;
+                  }}
                   className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-mono transition-colors cursor-pointer"
                 >
                   <Pencil className="w-3.5 h-3.5" />

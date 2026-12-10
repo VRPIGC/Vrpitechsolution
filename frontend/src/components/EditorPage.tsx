@@ -27,21 +27,22 @@ import { usePageMetadata } from "@/lib/head";
 import { loginEditor, useEditorAuth } from "@/lib/editorAuth";
 import {
   type BlogPost,
-  type CreateBlogInput,
   BLOG_CATEGORIES,
   fetchAllBlogs,
-  createBlog,
-  updateBlog,
   deleteBlog,
 } from "@/lib/blogService";
-import BlogEditorModal from "@/components/BlogEditorModal";
+import BlogEditorPage from "@/components/BlogEditorPage";
 
 interface EditorPageProps {
+  editorMode?: "new" | "edit" | null;
+  editPostId?: string | null;
   onNavigateHome?: () => void;
   onNavigateBlog?: () => void;
 }
 
 export default function EditorPage({
+  editorMode = null,
+  editPostId = null,
   onNavigateHome,
   onNavigateBlog,
 }: EditorPageProps) {
@@ -66,8 +67,6 @@ export default function EditorPage({
   const [dbError, setDbError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
-  const [isEditorOpen, setIsEditorOpen] = useState(false);
-  const [editingPost, setEditingPost] = useState<BlogPost | null>(null);
   const [deletingPost, setDeletingPost] = useState<BlogPost | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -109,15 +108,6 @@ export default function EditorPage({
     } else {
       setPassword("");
     }
-  };
-
-  const handleSaveBlog = async (data: CreateBlogInput, existingId?: string) => {
-    if (existingId) {
-      await updateBlog(existingId, data);
-    } else {
-      await createBlog(data);
-    }
-    await loadBlogs();
   };
 
   const handleConfirmDelete = async () => {
@@ -273,6 +263,24 @@ export default function EditorPage({
   }
 
   // ============================================================================
+  // AUTHENTICATED: FULL-PAGE BLOG EDITOR (/editor/new or /editor/edit/:id)
+  // ============================================================================
+  if (editorMode === "new" || (editorMode === "edit" && editPostId)) {
+    return (
+      <BlogEditorPage
+        editPostId={editorMode === "edit" ? editPostId : null}
+        onCancel={() => {
+          window.location.hash = "/editor";
+        }}
+        onSaved={() => {
+          window.location.hash = "/editor";
+          loadBlogs();
+        }}
+      />
+    );
+  }
+
+  // ============================================================================
   // AUTHENTICATED: EDITORIAL STUDIO DASHBOARD
   // ============================================================================
   return (
@@ -308,8 +316,7 @@ export default function EditorPage({
             <button
               type="button"
               onClick={() => {
-                setEditingPost(null);
-                setIsEditorOpen(true);
+                window.location.hash = "/editor/new";
               }}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-[#FA6400] to-[#E60038] text-white text-xs font-mono font-bold uppercase tracking-wider shadow-md hover:brightness-110 transition-all cursor-pointer"
             >
@@ -390,8 +397,7 @@ export default function EditorPage({
             <button
               type="button"
               onClick={() => {
-                setEditingPost(null);
-                setIsEditorOpen(true);
+                window.location.hash = "/editor/new";
               }}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-slate-950 text-white text-xs font-mono cursor-pointer"
             >
@@ -454,8 +460,7 @@ export default function EditorPage({
                   <button
                     type="button"
                     onClick={() => {
-                      setEditingPost(post);
-                      setIsEditorOpen(true);
+                      window.location.hash = `/editor/edit/${post.id}`;
                     }}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-mono transition-colors cursor-pointer"
                   >
@@ -477,14 +482,6 @@ export default function EditorPage({
           </div>
         )}
       </div>
-
-      {/* Create / Edit Modal */}
-      <BlogEditorModal
-        isOpen={isEditorOpen}
-        editingPost={editingPost}
-        onClose={() => setIsEditorOpen(false)}
-        onSave={handleSaveBlog}
-      />
 
       {/* Delete Confirmation Modal */}
       {deletingPost && (
