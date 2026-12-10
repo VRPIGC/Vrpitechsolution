@@ -166,9 +166,10 @@ export default function App() {
           {currentPage === "services" ? (
             <ServicesPage onNavigateHome={() => handleNavigate("home", "hero")} />
           ) : currentPage === "blog" ? (
-            activeBlogPost ? (
+            blogPostId ? (
               <BlogPostPage
                 post={activeBlogPost}
+                postId={blogPostId}
                 onNavigateBack={() => handleNavigate("blog")}
                 onNavigateHome={() => handleNavigate("home", "hero")}
               />

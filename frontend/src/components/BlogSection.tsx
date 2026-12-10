@@ -1,173 +1,26 @@
 "use client";
 
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import React, { useState, useEffect } from "react";
+import { motion } from "motion/react";
 import {
   Sparkles,
   ArrowRight,
   Clock,
-  User,
   Calendar,
-  Bookmark,
-  Share2,
-  X,
   ExternalLink,
-  ChevronRight,
-  TrendingUp,
   Tag,
   CheckCircle2,
   Terminal,
-  FileText,
 } from "lucide-react";
 import { useReducedMotion } from "@/providers/ReducedMotionProvider";
+import {
+  type BlogPost,
+  DEFAULT_BLOG_POSTS,
+  fetchAllBlogs,
+} from "@/lib/blogService";
 
-export interface BlogPost {
-  id: string;
-  category: "AI & Agentic Systems" | "Distributed Cloud" | "Zero-Trust Security" | "Fintech & High-Throughput";
-  title: string;
-  summary: string;
-  readTime: string;
-  publishDate: string;
-  author: {
-    name: string;
-    role: string;
-    avatar: string;
-  };
-  metricsHighlight?: string;
-  tags: string[];
-  image: string;
-  featured?: boolean;
-  content: {
-    lead: string;
-    keyTakeaways: string[];
-    architectureNote: string;
-    conclusion: string;
-  };
-}
-
-export const BLOG_POSTS: BlogPost[] = [
-  {
-    id: "embodied-ai-neuromorphic-2026",
-    category: "AI & Agentic Systems",
-    featured: true,
-    title: "Embodied AI & Neuromorphic Edge Topologies in 2026 Enterprise Deployments",
-    summary:
-      "How multi-modal foundation models and sub-5ms neuromorphic edge chips are replacing traditional robotic kinematics pipelines across autonomous logistics and manufacturing.",
-    readTime: "7 min read",
-    publishDate: "OCT 18, 2026",
-    author: {
-      name: "Dr. Aris Thorne",
-      role: "Chief AI Scientist, VRPI Systems",
-      avatar: "/images/avatar-1.jpg",
-    },
-    metricsHighlight: "< 4.2ms Edge Latency • 99.4% Kinematic Accuracy",
-    tags: ["Autonomous Systems", "ROS2", "Neuromorphic AI", "TensorRT"],
-    image: "/images/it-showcase/ai-robotics.jpg",
-    content: {
-      lead:
-        "The convergence of multi-modal vision-language-action (VLA) models with ultra-low-power neuromorphic processors has breached the latency barrier required for real-time spatial actuation. Systems that previously required multi-server rack computation can now achieve sub-5ms inference directly on autonomous edge nodes.",
-      keyTakeaways: [
-        "Elimination of cloud round-trip latency through quantized 4-bit edge weights running locally on dedicated NPU hardware.",
-        "Deterministic ROS2 micro-kernel scheduling ensuring strict hard-realtime fail-safes during physical obstacle interactions.",
-        "Self-calibrating multi-spectral LiDAR and event camera fusion under erratic ambient lighting environments.",
-      ],
-      architectureNote:
-        "Architecture integrates a dual-ring memory fabric: Ring A handles safety-critical kinematics at 1000Hz, while Ring B streams contextual telemetry to central fleet analytics at 20Hz.",
-      conclusion:
-        "Enterprise industrial operators adopting this pattern observe a 42% decrease in robotic cycle times and zero unscheduled edge halt events across 12-month operational runs.",
-    },
-  },
-  {
-    id: "zero-downtime-kubernetes-mesh",
-    category: "Distributed Cloud",
-    title: "Orchestrating Multi-Region Kubernetes Meshes for 99.999% Service Level Availability",
-    summary:
-      "A deep architectural post-mortem on our geo-distributed GitOps pipeline handling over 850 million transactions with automated failover under 12 seconds.",
-    readTime: "5 min read",
-    publishDate: "OCT 14, 2026",
-    author: {
-      name: "Elena Rostova",
-      role: "VP Cloud Engineering",
-      avatar: "/images/avatar-2.jpg",
-    },
-    metricsHighlight: "99.999% Uptime • < 12s Region Failover",
-    tags: ["Kubernetes", "eBPF", "GitOps", "Service Mesh"],
-    image: "/images/it-showcase/cloud-infrastructure.jpg",
-    content: {
-      lead:
-        "Achieving five-nines uptime in a global multi-tenant environment requires abandoning static DNS routing in favor of active eBPF-driven state inspection and autonomous regional drain controllers.",
-      keyTakeaways: [
-        "eBPF routing sidecars eliminate Envoy proxy memory overhead, reducing P99 latency by 28%.",
-        "Declarative ArgoCD control loops maintain zero-drift policy compliance across AWS, Azure, and bare-metal nodes.",
-        "Synthetic health probes conduct continuous chaos validation to trigger failovers before end-users experience degradation.",
-      ],
-      architectureNote:
-        "Inter-region consistency uses a Raft consensus cluster with tuned lease timeouts to prevent split-brain scenarios during Atlantic fiber cut simulations.",
-      conclusion:
-        "Resilient multi-cloud engineering is no longer an insurance policy; it is the fundamental prerequisite for continuous enterprise market confidence.",
-    },
-  },
-  {
-    id: "zero-trust-cryptography-enclaves",
-    category: "Zero-Trust Security",
-    title: "Quantum-Resistant Enclaves: Sovereign Security for High-Assurance Financial Data",
-    summary:
-      "Implementing Kyber and Dilithium lattice cryptography inside isolated hardware enclaves to safeguard confidential banking transactions against harvest-now-decrypt-later vectors.",
-    readTime: "8 min read",
-    publishDate: "OCT 09, 2026",
-    author: {
-      name: "Marcus Vance",
-      role: "Principal Cryptographic Architect",
-      avatar: "/images/avatar-3.jpg",
-    },
-    metricsHighlight: "Post-Quantum Dilithium • Zero-Knowledge Proofs",
-    tags: ["Post-Quantum", "HSM Enclaves", "SOC2 Type II", "mTLS"],
-    image: "/images/it-showcase/cyber-defense.jpg",
-    content: {
-      lead:
-        "Adversaries are actively stockpiling encrypted financial and corporate telemetry in anticipation of cryptanalytically relevant quantum computers. Implementing quantum-resistant key encapsulation today is vital.",
-      keyTakeaways: [
-        "Hybrid post-quantum TLS 1.3 tunnels combining classical ECDH with CRYSTALS-Kyber-768 for defense-in-depth.",
-        "Remote attestation validation running exclusively inside AMD SEV-SNP protected execution boundaries.",
-        "Continuous automated rotation of sovereign credentials with zero-knowledge cryptographic receipts.",
-      ],
-      architectureNote:
-        "Enclaves operate with no persistent root credentials; ephemeral private keys exist solely within volatile memory registers and self-terminate upon heartbeat loss.",
-      conclusion:
-        "Financial institutions operating on VRPI security fabrics now meet the upcoming 2030 NIST post-quantum compliance mandate four years ahead of schedule.",
-    },
-  },
-  {
-    id: "high-throughput-event-streaming",
-    category: "Fintech & High-Throughput",
-    title: "Sub-Millisecond Event Topologies: Processing 1.2M EPS on Memory-Mapped Fabrics",
-    summary:
-      "How zero-copy ring buffers and kernel-bypass networking enabled real-time fraud scoring for top-tier clearing houses with zero dropped frames.",
-    readTime: "6 min read",
-    publishDate: "OCT 02, 2026",
-    author: {
-      name: "Siddharth Verma",
-      role: "Lead Systems Architect",
-      avatar: "/images/avatar-4.jpg",
-    },
-    metricsHighlight: "1.2M Events/Sec • 0.35ms P99 Latency",
-    tags: ["Rust", "Zero-Copy", "High-Throughput", "Kafka Mesh"],
-    image: "/images/it-showcase/data-intelligence.jpg",
-    content: {
-      lead:
-        "When processing clearing house order books, standard JVM garbage collection pauses are disqualifying. By migrating transaction ingestion to bare-metal Rust with DPDK kernel bypass, we reduced P99 latency variance from 12ms to 350 microseconds.",
-      keyTakeaways: [
-        "Single-writer lockless ring buffers prevent CPU cache thrashing across NUMA nodes.",
-        "Hardware-offloaded TCP packet filtering discards malicious telemetry at the NIC layer before CPU context switching.",
-        "Parallel snapshotting pipeline writes encrypted audit ledgers to NVMe storage arrays with zero throughput degradation.",
-      ],
-      architectureNote:
-        "Memory-mapped files allow instant crash recovery by retaining buffer state across unexpected process restarts with zero data corruption.",
-      conclusion:
-        "High-performance architecture is an art of mechanical sympathy: aligning your software abstractions with the underlying silicon architecture.",
-    },
-  },
-];
+export type { BlogPost };
+export const BLOG_POSTS = DEFAULT_BLOG_POSTS;
 
 const CATEGORIES = [
   "All Publications",
@@ -178,15 +31,26 @@ const CATEGORIES = [
 ] as const;
 
 export default function BlogSection() {
+  const [posts, setPosts] = useState<BlogPost[]>(DEFAULT_BLOG_POSTS);
   const [selectedCategory, setSelectedCategory] = useState<string>("All Publications");
   const [newsletterEmail, setNewsletterEmail] = useState("");
   const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
   const prefersReducedMotion = useReducedMotion();
 
+  useEffect(() => {
+    fetchAllBlogs()
+      .then((data) => {
+        if (data.length > 0) setPosts(data);
+      })
+      .catch(() => {
+        // Fallback to default posts if offline
+      });
+  }, []);
+
   const filteredPosts =
     selectedCategory === "All Publications"
-      ? BLOG_POSTS
-      : BLOG_POSTS.filter((post) => post.category === selectedCategory);
+      ? posts
+      : posts.filter((post) => post.category === selectedCategory);
 
   const featuredPost = filteredPosts.find((p) => p.featured) || filteredPosts[0];
   const gridPosts = filteredPosts.filter((p) => p.id !== featuredPost?.id);
