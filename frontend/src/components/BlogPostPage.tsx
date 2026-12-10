@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import {
   type BlogPost,
+  type ArticleSection,
   type CreateBlogInput,
   DEFAULT_BLOG_POSTS,
   fetchBlogById,
@@ -48,14 +49,7 @@ interface BlogPostPageProps {
 }
 
 // In-depth technical sections tailored to each engineering publication
-const DETAILED_ARTICLE_SECTIONS: Record<
-  string,
-  {
-    subheading: string;
-    paragraphs: string[];
-    callout?: { title: string; body: string };
-  }[]
-> = {
+const DETAILED_ARTICLE_SECTIONS: Record<string, ArticleSection[]> = {
   "embodied-ai-neuromorphic-2026": [
     {
       subheading: "1. Overcoming the Edge Round-Trip Latency Barrier",
@@ -503,6 +497,23 @@ export default function BlogPostPage({
                     {pText}
                   </p>
                 ))}
+
+                {sec.image && (
+                  <figure className="my-6 rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 shadow-sm">
+                    <img
+                      src={sec.image}
+                      alt={sec.imageCaption || sec.subheading}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full max-h-[460px] object-cover"
+                    />
+                    {sec.imageCaption && (
+                      <figcaption className="px-4 py-2.5 text-xs font-mono text-slate-500 border-t border-slate-200 bg-white">
+                        {sec.imageCaption}
+                      </figcaption>
+                    )}
+                  </figure>
+                )}
 
                 {sec.callout && (
                   <div className="p-5 sm:p-6 rounded-2xl bg-amber-500/[0.08] border border-amber-500/25 text-slate-800 text-sm sm:text-base space-y-1.5 my-6">

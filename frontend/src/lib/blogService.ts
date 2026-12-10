@@ -9,6 +9,8 @@ export type BlogCategory =
 export interface ArticleSection {
   subheading: string;
   paragraphs: string[];
+  image?: string;
+  imageCaption?: string;
   callout?: {
     title: string;
     body: string;
