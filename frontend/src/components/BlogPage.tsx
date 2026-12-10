@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useReducedMotion } from "@/providers/ReducedMotionProvider";
 import { usePageMetadata } from "@/lib/head";
+import { useEditorAuth } from "@/lib/editorAuth";
 import {
   type BlogPost,
   type CreateBlogInput,
@@ -60,6 +61,7 @@ export default function BlogPage({ onNavigateHome }: { onNavigateHome?: () => vo
   const [isDeleting, setIsDeleting] = useState(false);
 
   const prefersReducedMotion = useReducedMotion();
+  const { isEditor, logout } = useEditorAuth();
 
   const loadBlogs = useCallback(async () => {
     try {
@@ -172,27 +174,42 @@ export default function BlogPage({ onNavigateHome }: { onNavigateHome?: () => vo
               </span>
             </div>
 
-            {/* Live Neon DB Status + New Publication Button */}
-            <div className="flex items-center gap-2.5">
-              <span
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono border ${
-                  dbError
-                    ? "bg-rose-50 border-rose-200 text-rose-700"
-                    : "bg-emerald-50 border-emerald-200 text-emerald-700"
-                }`}
-              >
-                <Database className="w-3 h-3" />
-                <span>{dbError ? "DB Offline" : "Neon PostgreSQL Synced"}</span>
-              </span>
-              <button
-                type="button"
-                onClick={handleOpenCreate}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#FA6400] to-[#E60038] text-white text-xs font-mono font-bold uppercase tracking-wider shadow-sm hover:brightness-110 transition-all cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>New Publication</span>
-              </button>
-            </div>
+            {/* Live Neon DB Status + Editor Controls (only when authenticated via /editor) */}
+            {isEditor && (
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono border ${
+                    dbError
+                      ? "bg-rose-50 border-rose-200 text-rose-700"
+                      : "bg-emerald-50 border-emerald-200 text-emerald-700"
+                  }`}
+                >
+                  <Database className="w-3 h-3" />
+                  <span>{dbError ? "DB Offline" : "Editor Mode • Neon Synced"}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={handleOpenCreate}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#FA6400] to-[#E60038] text-white text-xs font-mono font-bold uppercase tracking-wider shadow-sm hover:brightness-110 transition-all cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>New Publication</span>
+                </button>
+                <a
+                  href="#/editor"
+                  className="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-mono transition-colors no-underline"
+                >
+                  Studio
+                </a>
+                <button
+                  type="button"
+                  onClick={logout}
+                  className="px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-mono transition-colors cursor-pointer"
+                >
+                  Logout
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 sm:pb-5 border-b border-slate-200">
@@ -378,27 +395,29 @@ export default function BlogPage({ onNavigateHome }: { onNavigateHome?: () => vo
                       </span>
                     </div>
 
-                    {/* Edit / Delete Controls */}
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={(e) => handleOpenEdit(e, featuredPost)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-mono transition-colors cursor-pointer"
-                        title="Edit publication"
-                      >
-                        <Pencil className="w-3 h-3" />
-                        <span>Edit</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={(e) => handleRequestDelete(e, featuredPost)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-mono transition-colors cursor-pointer"
-                        title="Delete publication"
-                      >
-                        <Trash2 className="w-3 h-3" />
-                        <span>Delete</span>
-                      </button>
-                    </div>
+                    {/* Edit / Delete Controls (Editor only) */}
+                    {isEditor && (
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={(e) => handleOpenEdit(e, featuredPost)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-mono transition-colors cursor-pointer"
+                          title="Edit publication"
+                        >
+                          <Pencil className="w-3 h-3" />
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => handleRequestDelete(e, featuredPost)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-mono transition-colors cursor-pointer"
+                          title="Delete publication"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                          <span>Delete</span>
+                        </button>
+                      </div>
+                    )}
                   </div>
 
                   <h2 className="text-lg sm:text-2xl lg:text-3xl font-bold font-['Space_Grotesk'] text-slate-950 group-hover:text-[#FA6400] transition-colors leading-snug sm:leading-tight mb-2 sm:mb-3">
@@ -471,25 +490,27 @@ export default function BlogPage({ onNavigateHome }: { onNavigateHome?: () => vo
                     {post.category}
                   </span>
 
-                  {/* Card Quick Edit/Delete Actions */}
-                  <div className="absolute top-3 right-3 flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={(e) => handleOpenEdit(e, post)}
-                      className="p-1.5 rounded-lg bg-slate-950/80 hover:bg-slate-900 text-white border border-white/15 backdrop-blur-md transition-colors cursor-pointer"
-                      title="Edit publication"
-                    >
-                      <Pencil className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={(e) => handleRequestDelete(e, post)}
-                      className="p-1.5 rounded-lg bg-rose-950/85 hover:bg-rose-700 text-rose-200 hover:text-white border border-rose-400/30 backdrop-blur-md transition-colors cursor-pointer"
-                      title="Delete publication"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
+                  {/* Card Quick Edit/Delete Actions (Editor only) */}
+                  {isEditor && (
+                    <div className="absolute top-3 right-3 flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={(e) => handleOpenEdit(e, post)}
+                        className="p-1.5 rounded-lg bg-slate-950/80 hover:bg-slate-900 text-white border border-white/15 backdrop-blur-md transition-colors cursor-pointer"
+                        title="Edit publication"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => handleRequestDelete(e, post)}
+                        className="p-1.5 rounded-lg bg-rose-950/85 hover:bg-rose-700 text-rose-200 hover:text-white border border-rose-400/30 backdrop-blur-md transition-colors cursor-pointer"
+                        title="Delete publication"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
 
                   {post.metricsHighlight && (
                     <span className="absolute bottom-2 right-3 text-[10px] font-mono text-emerald-300 bg-black/70 px-2 py-0.5 rounded border border-white/15">

@@ -12,6 +12,7 @@ export type AppPage =
   | "thank-you"
   | "privacy"
   | "terms"
+  | "editor"
   | "404";
 
 interface NavbarProps {

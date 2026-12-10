@@ -13,6 +13,7 @@ import ContactPage from "@/components/ContactPage";
 import ThankYouPage from "@/components/ThankYouPage";
 import PrivacyPolicyPage from "@/components/PrivacyPolicyPage";
 import TermsPage from "@/components/TermsPage";
+import EditorPage from "@/components/EditorPage";
 import NotFoundPage from "@/components/NotFoundPage";
 import CookieBanner from "@/components/CookieBanner";
 import StickyMobileCTA from "@/components/StickyMobileCTA";
@@ -33,7 +34,10 @@ function getBlogIdFromHash(hash: string): string | null {
   return null;
 }
 
-function resolvePageFromHash(hash: string): AppPage {
+function resolvePageFromHash(hash: string, pathname?: string): AppPage {
+  if (pathname && pathname.toLowerCase().replace(/\/+$/, "") === "/editor") {
+    return "editor";
+  }
   if (!hash) return "home";
   const clean = hash.replace(/^#\/?/, "").toLowerCase();
   if (clean === "" || clean === "/" || clean === "hero" || clean === "projects" || clean === "ecosystem" || clean === "why-vrpi") {
@@ -46,6 +50,7 @@ function resolvePageFromHash(hash: string): AppPage {
   if (clean.startsWith("thank-you")) return "thank-you";
   if (clean.startsWith("privacy")) return "privacy";
   if (clean.startsWith("terms")) return "terms";
+  if (clean.startsWith("editor")) return "editor";
   if (clean.startsWith("404")) return "404";
   return "404";
 }
@@ -53,7 +58,7 @@ function resolvePageFromHash(hash: string): AppPage {
 export default function App() {
   const [currentPage, setCurrentPage] = useState<AppPage>(() => {
     if (typeof window !== "undefined") {
-      return resolvePageFromHash(window.location.hash);
+      return resolvePageFromHash(window.location.hash, window.location.pathname);
     }
     return "home";
   });
@@ -86,7 +91,7 @@ export default function App() {
     const handleHashChange = () => {
       setIsNavigating(true);
       const hash = window.location.hash;
-      const resolved = resolvePageFromHash(hash);
+      const resolved = resolvePageFromHash(hash, window.location.pathname);
       const detectedBlogId = getBlogIdFromHash(hash);
 
       setCurrentPage(resolved);
@@ -126,6 +131,9 @@ export default function App() {
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else if (page === "terms") {
       window.location.hash = "/terms";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else if (page === "editor") {
+      window.location.hash = "/editor";
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
       if (targetId && targetId !== "hero") {
@@ -189,6 +197,11 @@ export default function App() {
             <PrivacyPolicyPage onNavigateHome={() => handleNavigate("home", "hero")} />
           ) : currentPage === "terms" ? (
             <TermsPage onNavigateHome={() => handleNavigate("home", "hero")} />
+          ) : currentPage === "editor" ? (
+            <EditorPage
+              onNavigateHome={() => handleNavigate("home", "hero")}
+              onNavigateBlog={() => handleNavigate("blog")}
+            />
           ) : currentPage === "404" ? (
             <NotFoundPage
               onNavigateHome={() => handleNavigate("home", "hero")}
