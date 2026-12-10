@@ -2,7 +2,25 @@
 
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { X, Save, Sparkles, AlertCircle, Plus, Trash2, Database } from "lucide-react";
+import {
+  X,
+  Save,
+  Sparkles,
+  AlertCircle,
+  Plus,
+  Trash2,
+  Database,
+  Eye,
+  PenLine,
+  Clock,
+  Calendar,
+  CheckCircle2,
+  Image as ImageIcon,
+  Tag,
+  Layers,
+  FileText,
+  Bookmark,
+} from "lucide-react";
 import {
   type BlogPost,
   type ArticleSection,
@@ -25,6 +43,8 @@ const IMAGE_PRESETS = [
   { label: "Software Arch", url: "/images/it-showcase/software-architecture.jpg" },
 ];
 
+type EditorTab = "basics" | "narrative" | "sections";
+
 export default function BlogEditorModal({
   isOpen,
   editingPost,
@@ -41,20 +61,26 @@ export default function BlogEditorModal({
       .toUpperCase()
   );
   const [metricsHighlight, setMetricsHighlight] = useState("");
-  const [tagsInput, setTagsInput] = useState("");
+  const [tags, setTags] = useState<string[]>(["Architecture", "Cloud", "Engineering"]);
+  const [tagDraft, setTagDraft] = useState("");
   const [image, setImage] = useState(IMAGE_PRESETS[0].url);
   const [featured, setFeatured] = useState(false);
   const [lead, setLead] = useState("");
-  const [takeawaysInput, setTakeawaysInput] = useState("");
+  const [takeaways, setTakeaways] = useState<string[]>([""]);
   const [architectureNote, setArchitectureNote] = useState("");
   const [conclusion, setConclusion] = useState("");
   const [sections, setSections] = useState<ArticleSection[]>([]);
+
+  const [activeTab, setActiveTab] = useState<EditorTab>("basics");
+  const [mobileView, setMobileView] = useState<"edit" | "preview">("edit");
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
     setError(null);
+    setActiveTab("basics");
+    setMobileView("edit");
 
     if (editingPost) {
       setTitle(editingPost.title);
@@ -63,11 +89,16 @@ export default function BlogEditorModal({
       setReadTime(editingPost.readTime);
       setPublishDate(editingPost.publishDate);
       setMetricsHighlight(editingPost.metricsHighlight || "");
-      setTagsInput(editingPost.tags.join(", "));
+      setTags(editingPost.tags.length > 0 ? editingPost.tags : ["Engineering"]);
+      setTagDraft("");
       setImage(editingPost.image);
       setFeatured(Boolean(editingPost.featured));
       setLead(editingPost.content?.lead || "");
-      setTakeawaysInput((editingPost.content?.keyTakeaways || []).join("\n"));
+      setTakeaways(
+        editingPost.content?.keyTakeaways?.length
+          ? editingPost.content.keyTakeaways
+          : [""]
+      );
       setArchitectureNote(editingPost.content?.architectureNote || "");
       setConclusion(editingPost.content?.conclusion || "");
       setSections(editingPost.sections || []);
@@ -82,11 +113,12 @@ export default function BlogEditorModal({
           .toUpperCase()
       );
       setMetricsHighlight("");
-      setTagsInput("Architecture, Cloud, Engineering");
+      setTags(["Architecture", "Cloud", "Engineering"]);
+      setTagDraft("");
       setImage(IMAGE_PRESETS[0].url);
       setFeatured(false);
       setLead("");
-      setTakeawaysInput("");
+      setTakeaways([""]);
       setArchitectureNote("");
       setConclusion("");
       setSections([
@@ -97,6 +129,39 @@ export default function BlogEditorModal({
       ]);
     }
   }, [isOpen, editingPost]);
+
+  const handleAddTag = () => {
+    const clean = tagDraft.trim().replace(/^#/, "");
+    if (clean && !tags.includes(clean)) {
+      setTags((prev) => [...prev, clean]);
+    }
+    setTagDraft("");
+  };
+
+  const handleTagKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter" || e.key === ",") {
+      e.preventDefault();
+      handleAddTag();
+    }
+  };
+
+  const handleRemoveTag = (tagToRemove: string) => {
+    setTags((prev) => prev.filter((t) => t !== tagToRemove));
+  };
+
+  const handleTakeawayChange = (idx: number, val: string) => {
+    setTakeaways((prev) => prev.map((item, i) => (i === idx ? val : item)));
+  };
+
+  const handleAddTakeaway = () => {
+    setTakeaways((prev) => [...prev, ""]);
+  };
+
+  const handleRemoveTakeaway = (idx: number) => {
+    setTakeaways((prev) =>
+      prev.length > 1 ? prev.filter((_, i) => i !== idx) : [""]
+    );
+  };
 
   const handleAddSection = () => {
     setSections((prev) => [
@@ -125,10 +190,7 @@ export default function BlogEditorModal({
         }
         return {
           ...sec,
-          paragraphs: value
-            .split("\n\n")
-            .map((p) => p.trim())
-            .filter(Boolean),
+          paragraphs: value.split("\n\n").map((p) => p.trim()),
         };
       })
     );
@@ -139,19 +201,13 @@ export default function BlogEditorModal({
     setError(null);
 
     if (!title.trim() || !summary.trim() || !lead.trim()) {
-      setError("Title, Summary, and Executive Lead are required.");
+      setError("Please fill in Publication Title, Summary, and Executive Lead.");
+      if (!title.trim() || !summary.trim()) setActiveTab("basics");
+      else setActiveTab("narrative");
       return;
     }
 
-    const tags = tagsInput
-      .split(",")
-      .map((t) => t.trim())
-      .filter(Boolean);
-
-    const keyTakeaways = takeawaysInput
-      .split("\n")
-      .map((line) => line.trim())
-      .filter(Boolean);
+    const cleanedTakeaways = takeaways.map((t) => t.trim()).filter(Boolean);
 
     const cleanedSections = sections
       .map((s) => ({
@@ -174,9 +230,7 @@ export default function BlogEditorModal({
       content: {
         lead: lead.trim(),
         keyTakeaways:
-          keyTakeaways.length > 0
-            ? keyTakeaways
-            : [summary.trim()],
+          cleanedTakeaways.length > 0 ? cleanedTakeaways : [summary.trim()],
         architectureNote:
           architectureNote.trim() ||
           "Engineered for high availability and deterministic production telemetry.",
@@ -201,332 +255,665 @@ export default function BlogEditorModal({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-md overflow-y-auto">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-2 sm:p-5 bg-slate-950/80 backdrop-blur-md">
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 16 }}
+            initial={{ opacity: 0, scale: 0.96, y: 14 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 16 }}
-            transition={{ duration: 0.2 }}
-            className="relative w-full max-w-3xl bg-white border border-slate-200 rounded-3xl p-5 sm:p-8 shadow-2xl my-auto max-h-[90vh] overflow-y-auto text-slate-900"
+            exit={{ opacity: 0, scale: 0.96, y: 14 }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            className="relative w-full max-w-6xl h-[92vh] bg-white border border-slate-200 rounded-3xl shadow-[0_30px_90px_rgba(0,0,0,0.45)] flex flex-col overflow-hidden text-slate-900"
             role="dialog"
             aria-modal="true"
             aria-label={editingPost ? "Edit Publication" : "New Publication"}
           >
-            {/* Header */}
-            <div className="flex items-start justify-between gap-4 pb-4 mb-5 border-b border-slate-200">
-              <div>
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-mono font-semibold mb-2">
-                  <Database className="w-3 h-3" />
-                  <span>NEON POSTGRESQL SYNC</span>
-                </div>
-                <h2 className="text-xl sm:text-2xl font-black font-['Space_Grotesk'] text-slate-950">
-                  {editingPost ? "Edit Engineering Publication" : "Publish New Engineering Brief"}
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={onClose}
-                className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
-                aria-label="Close editor"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+            {/* Top Accent Strip */}
+            <div className="h-1 w-full bg-gradient-to-r from-[#FA6400] via-[#FF5500] to-[#E60038] shrink-0" />
 
-            {error && (
-              <div className="mb-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-mono flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-                <span>{error}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {/* Title */}
-              <div>
-                <label className="block text-xs font-mono uppercase text-slate-600 mb-1 font-semibold">
-                  Publication Title *
-                </label>
-                <input
-                  type="text"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g., Autonomous Multi-Agent Inference at the Edge"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:border-[#FA6400] focus:bg-white focus:outline-none"
-                  required
-                />
-              </div>
-
-              {/* Category, Read Time, Publish Date */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-xs font-mono uppercase text-slate-600 mb-1 font-semibold">
-                    Category
-                  </label>
-                  <select
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:border-[#FA6400] focus:bg-white focus:outline-none"
-                  >
-                    {BLOG_CATEGORIES.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-mono uppercase text-slate-600 mb-1 font-semibold">
-                    Read Time
-                  </label>
-                  <input
-                    type="text"
-                    value={readTime}
-                    onChange={(e) => setReadTime(e.target.value)}
-                    placeholder="6 min read"
-                    className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:border-[#FA6400] focus:bg-white focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-mono uppercase text-slate-600 mb-1 font-semibold">
-                    Publish Date
-                  </label>
-                  <input
-                    type="text"
-                    value={publishDate}
-                    onChange={(e) => setPublishDate(e.target.value)}
-                    placeholder="DEC 10, 2026"
-                    className="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:border-[#FA6400] focus:bg-white focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              {/* Summary */}
-              <div>
-                <label className="block text-xs font-mono uppercase text-slate-600 mb-1 font-semibold">
-                  Summary / Excerpt *
-                </label>
-                <textarea
-                  rows={2}
-                  value={summary}
-                  onChange={(e) => setSummary(e.target.value)}
-                  placeholder="Brief architectural abstract shown on directory cards..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:border-[#FA6400] focus:bg-white focus:outline-none"
-                  required
-                />
-              </div>
-
-              {/* Cover Image + Presets */}
-              <div>
-                <label className="block text-xs font-mono uppercase text-slate-600 mb-1 font-semibold">
-                  Cover Image URL
-                </label>
-                <input
-                  type="text"
-                  value={image}
-                  onChange={(e) => setImage(e.target.value)}
-                  placeholder="/images/it-showcase/ai-robotics.jpg"
-                  className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono focus:border-[#FA6400] focus:bg-white focus:outline-none mb-2"
-                />
-                <div className="flex flex-wrap gap-1.5">
-                  {IMAGE_PRESETS.map((preset) => (
-                    <button
-                      key={preset.url}
-                      type="button"
-                      onClick={() => setImage(preset.url)}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-mono border cursor-pointer transition-colors ${
-                        image === preset.url
-                          ? "bg-slate-950 text-white border-slate-950"
-                          : "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200"
-                      }`}
-                    >
-                      {preset.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Metrics Highlight & Tags */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-mono uppercase text-slate-600 mb-1 font-semibold">
-                    Metrics Highlight Badge
-                  </label>
-                  <input
-                    type="text"
-                    value={metricsHighlight}
-                    onChange={(e) => setMetricsHighlight(e.target.value)}
-                    placeholder="e.g., 99.99% Uptime • < 5ms P99"
-                    className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:border-[#FA6400] focus:bg-white focus:outline-none"
-                  />
+            {/* Sticky Header */}
+            <div className="px-5 sm:px-7 py-4 border-b border-slate-200 bg-white flex flex-wrap items-center justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#FA6400]/15 to-[#E60038]/15 border border-[#FA6400]/25 flex items-center justify-center text-[#FA6400]">
+                  <PenLine className="w-5 h-5" />
                 </div>
                 <div>
-                  <label className="block text-xs font-mono uppercase text-slate-600 mb-1 font-semibold">
-                    Tags (comma separated)
-                  </label>
-                  <input
-                    type="text"
-                    value={tagsInput}
-                    onChange={(e) => setTagsInput(e.target.value)}
-                    placeholder="Rust, Kubernetes, Zero-Trust"
-                    className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:border-[#FA6400] focus:bg-white focus:outline-none"
-                  />
+                  <div className="flex items-center gap-2">
+                    <h2 className="text-lg sm:text-xl font-black font-['Space_Grotesk'] text-slate-950 tracking-tight">
+                      {editingPost ? "Edit Publication" : "New Publication"}
+                    </h2>
+                    <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-mono font-semibold">
+                      <Database className="w-3 h-3" />
+                      <span>Neon Synced</span>
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-500">
+                    Compose cleanly in normal view with live card &amp; article preview
+                  </p>
                 </div>
               </div>
 
-              {/* Featured Toggle */}
-              <label className="flex items-center gap-2.5 p-3 rounded-xl bg-amber-50/70 border border-amber-200/80 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={featured}
-                  onChange={(e) => setFeatured(e.target.checked)}
-                  className="w-4 h-4 accent-[#FA6400]"
-                />
-                <span className="text-xs font-medium text-slate-800 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[#FA6400]" />
-                  Pin as Featured Publication on Blog Directory
-                </span>
-              </label>
-
-              {/* Executive Lead */}
-              <div>
-                <label className="block text-xs font-mono uppercase text-slate-600 mb-1 font-semibold">
-                  Executive Lead Paragraph *
-                </label>
-                <textarea
-                  rows={3}
-                  value={lead}
-                  onChange={(e) => setLead(e.target.value)}
-                  placeholder="Opening executive technical narrative..."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:border-[#FA6400] focus:bg-white focus:outline-none"
-                  required
-                />
-              </div>
-
-              {/* Key Takeaways */}
-              <div>
-                <label className="block text-xs font-mono uppercase text-slate-600 mb-1 font-semibold">
-                  Key Engineering Takeaways (one per line)
-                </label>
-                <textarea
-                  rows={3}
-                  value={takeawaysInput}
-                  onChange={(e) => setTakeawaysInput(e.target.value)}
-                  placeholder="Zero-copy serialization reduces memory overhead by 40%.&#10;Sub-5ms deterministic edge failover."
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:border-[#FA6400] focus:bg-white focus:outline-none"
-                />
-              </div>
-
-              {/* Architecture Note & Conclusion */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-mono uppercase text-slate-600 mb-1 font-semibold">
-                    Architecture Note
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={architectureNote}
-                    onChange={(e) => setArchitectureNote(e.target.value)}
-                    placeholder="System architecture specification note..."
-                    className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:border-[#FA6400] focus:bg-white focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-mono uppercase text-slate-600 mb-1 font-semibold">
-                    Executive Conclusion
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={conclusion}
-                    onChange={(e) => setConclusion(e.target.value)}
-                    placeholder="Closing operational outcome..."
-                    className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:border-[#FA6400] focus:bg-white focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              {/* Detailed Sections */}
-              <div className="pt-2 border-t border-slate-200">
-                <div className="flex items-center justify-between mb-2">
-                  <label className="text-xs font-mono uppercase text-slate-600 font-semibold">
-                    Detailed Article Sections
-                  </label>
+              <div className="flex items-center gap-2">
+                {/* Mobile Edit / Preview Switcher */}
+                <div className="flex lg:hidden items-center p-1 rounded-full bg-slate-100 border border-slate-200 text-xs font-mono">
                   <button
                     type="button"
-                    onClick={handleAddSection}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-mono cursor-pointer"
+                    onClick={() => setMobileView("edit")}
+                    className={`px-3 py-1 rounded-full transition-all cursor-pointer ${
+                      mobileView === "edit"
+                        ? "bg-slate-950 text-white font-semibold"
+                        : "text-slate-600"
+                    }`}
                   >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Add Section</span>
+                    Write
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMobileView("preview")}
+                    className={`px-3 py-1 rounded-full transition-all cursor-pointer ${
+                      mobileView === "preview"
+                        ? "bg-slate-950 text-white font-semibold"
+                        : "text-slate-600"
+                    }`}
+                  >
+                    Preview
                   </button>
                 </div>
 
-                <div className="space-y-3">
-                  {sections.map((sec, idx) => (
-                    <div
-                      key={idx}
-                      className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2"
-                    >
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="text"
-                          value={sec.subheading}
-                          onChange={(e) =>
-                            handleSectionChange(idx, "subheading", e.target.value)
-                          }
-                          placeholder="Section heading"
-                          className="flex-1 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs sm:text-sm font-semibold focus:border-[#FA6400] focus:outline-none"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveSection(idx)}
-                          className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-100 cursor-pointer"
-                          title="Remove section"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                      <textarea
-                        rows={2}
-                        value={sec.paragraphs.join("\n\n")}
-                        onChange={(e) =>
-                          handleSectionChange(idx, "paragraphs", e.target.value)
-                        }
-                        placeholder="Section paragraphs (separate paragraphs with a blank line)..."
-                        className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs sm:text-sm focus:border-[#FA6400] focus:outline-none"
-                      />
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Footer Actions */}
-              <div className="pt-4 border-t border-slate-200 flex items-center justify-end gap-3">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 rounded-xl text-xs font-mono text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 cursor-pointer"
+                  className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
+                  aria-label="Close editor"
                 >
-                  Cancel
+                  <X className="w-4 h-4" />
                 </button>
-                <button
-                  type="submit"
-                  disabled={isSaving}
-                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider text-white bg-gradient-to-r from-[#FA6400] to-[#E60038] hover:brightness-110 shadow-md cursor-pointer disabled:opacity-60"
+              </div>
+            </div>
+
+            {/* Main Split-Pane Workspace */}
+            <form
+              onSubmit={handleSubmit}
+              className="flex-1 min-h-0 flex flex-col overflow-hidden"
+            >
+              <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+                {/* LEFT PANE: STRUCTURED NORMAL EDITOR (7 Cols) */}
+                <div
+                  className={`lg:col-span-7 flex flex-col min-h-0 border-r border-slate-200 bg-white ${
+                    mobileView === "preview" ? "hidden lg:flex" : "flex"
+                  }`}
                 >
-                  {isSaving ? (
-                    <>
-                      <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                      <span>Saving to Neon DB...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Save className="w-3.5 h-3.5" />
-                      <span>{editingPost ? "Update Publication" : "Publish to Database"}</span>
-                    </>
-                  )}
-                </button>
+                  {/* Step / Section Tabs */}
+                  <div className="px-5 sm:px-7 pt-3.5 pb-2.5 border-b border-slate-100 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0 bg-slate-50/60">
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("basics")}
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
+                        activeTab === "basics"
+                          ? "bg-slate-950 text-white shadow-sm"
+                          : "bg-white text-slate-600 border border-slate-200 hover:text-slate-900"
+                      }`}
+                    >
+                      <ImageIcon className="w-3.5 h-3.5" />
+                      <span>1. Headline &amp; Cover</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("narrative")}
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
+                        activeTab === "narrative"
+                          ? "bg-slate-950 text-white shadow-sm"
+                          : "bg-white text-slate-600 border border-slate-200 hover:text-slate-900"
+                      }`}
+                    >
+                      <FileText className="w-3.5 h-3.5" />
+                      <span>2. Executive Story</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("sections")}
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
+                        activeTab === "sections"
+                          ? "bg-slate-950 text-white shadow-sm"
+                          : "bg-white text-slate-600 border border-slate-200 hover:text-slate-900"
+                      }`}
+                    >
+                      <Layers className="w-3.5 h-3.5" />
+                      <span>3. Deep-Dive Sections ({sections.length})</span>
+                    </button>
+                  </div>
+
+                  {/* Scrollable Editor Fields */}
+                  <div className="flex-1 overflow-y-auto px-5 sm:px-7 py-5 space-y-5">
+                    {error && (
+                      <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium flex items-center gap-2">
+                        <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                        <span>{error}</span>
+                      </div>
+                    )}
+
+                    {/* TAB 1: HEADLINE, CATEGORY, COVER, TAGS */}
+                    {activeTab === "basics" && (
+                      <div className="space-y-5">
+                        {/* Title */}
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                            Publication Title *
+                          </label>
+                          <input
+                            type="text"
+                            value={title}
+                            onChange={(e) => setTitle(e.target.value)}
+                            placeholder="Enter a clear, compelling engineering title..."
+                            className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-base font-semibold font-['Space_Grotesk'] text-slate-950 placeholder:text-slate-400 focus:border-[#FA6400] focus:bg-white focus:ring-2 focus:ring-[#FA6400]/15 focus:outline-none transition-all"
+                          />
+                        </div>
+
+                        {/* Category Pill Selector */}
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-2">
+                            Engineering Category
+                          </label>
+                          <div className="flex flex-wrap gap-2">
+                            {BLOG_CATEGORIES.map((cat) => {
+                              const active = category === cat;
+                              return (
+                                <button
+                                  key={cat}
+                                  type="button"
+                                  onClick={() => setCategory(cat)}
+                                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer border ${
+                                    active
+                                      ? "bg-gradient-to-r from-[#FA6400] to-[#E60038] text-white border-transparent shadow-sm font-semibold"
+                                      : "bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-300"
+                                  }`}
+                                >
+                                  {cat}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        {/* Summary */}
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                            Summary / Card Excerpt *
+                          </label>
+                          <textarea
+                            rows={3}
+                            value={summary}
+                            onChange={(e) => setSummary(e.target.value)}
+                            placeholder="A concise 2-line abstract shown on the blog directory card..."
+                            className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#FA6400] focus:bg-white focus:ring-2 focus:ring-[#FA6400]/15 focus:outline-none transition-all leading-relaxed"
+                          />
+                        </div>
+
+                        {/* Visual Cover Image Picker */}
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-2">
+                            Cover Artwork
+                          </label>
+                          <div className="grid grid-cols-5 gap-2 mb-2.5">
+                            {IMAGE_PRESETS.map((preset) => {
+                              const selected = image === preset.url;
+                              return (
+                                <button
+                                  key={preset.url}
+                                  type="button"
+                                  onClick={() => setImage(preset.url)}
+                                  className={`group relative rounded-xl overflow-hidden aspect-[16/10] border-2 transition-all cursor-pointer ${
+                                    selected
+                                      ? "border-[#FA6400] ring-2 ring-[#FA6400]/30 scale-[1.02]"
+                                      : "border-slate-200 opacity-75 hover:opacity-100"
+                                  }`}
+                                  title={preset.label}
+                                >
+                                  <img
+                                    src={preset.url}
+                                    alt={preset.label}
+                                    className="w-full h-full object-cover"
+                                  />
+                                  <div className="absolute inset-x-0 bottom-0 bg-black/70 px-1.5 py-0.5 text-[9px] font-medium text-white truncate">
+                                    {preset.label}
+                                  </div>
+                                </button>
+                              );
+                            })}
+                          </div>
+                          <input
+                            type="text"
+                            value={image}
+                            onChange={(e) => setImage(e.target.value)}
+                            placeholder="Or paste custom image URL..."
+                            className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 focus:border-[#FA6400] focus:bg-white focus:outline-none"
+                          />
+                        </div>
+
+                        {/* Read Time, Date, Metrics */}
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                          <div>
+                            <label className="block text-xs font-semibold text-slate-700 mb-1">
+                              Read Time
+                            </label>
+                            <input
+                              type="text"
+                              value={readTime}
+                              onChange={(e) => setReadTime(e.target.value)}
+                              placeholder="6 min read"
+                              className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:border-[#FA6400] focus:bg-white focus:outline-none"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-semibold text-slate-700 mb-1">
+                              Publish Date
+                            </label>
+                            <input
+                              type="text"
+                              value={publishDate}
+                              onChange={(e) => setPublishDate(e.target.value)}
+                              placeholder="DEC 10, 2026"
+                              className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:border-[#FA6400] focus:bg-white focus:outline-none"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-semibold text-slate-700 mb-1">
+                              Metrics Highlight
+                            </label>
+                            <input
+                              type="text"
+                              value={metricsHighlight}
+                              onChange={(e) => setMetricsHighlight(e.target.value)}
+                              placeholder="99.99% Uptime • < 5ms"
+                              className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:border-[#FA6400] focus:bg-white focus:outline-none"
+                            />
+                          </div>
+                        </div>
+
+                        {/* Interactive Tag Chips */}
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                            Topic Tags
+                          </label>
+                          <div className="p-2.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center gap-1.5">
+                            {tags.map((t) => (
+                              <span
+                                key={t}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-xs font-medium text-slate-800 shadow-xs"
+                              >
+                                <span className="text-[#FA6400]">#</span>
+                                {t}
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemoveTag(t)}
+                                  className="text-slate-400 hover:text-rose-600 ml-0.5 cursor-pointer"
+                                  aria-label={`Remove tag ${t}`}
+                                >
+                                  <X className="w-3 h-3" />
+                                </button>
+                              </span>
+                            ))}
+                            <input
+                              type="text"
+                              value={tagDraft}
+                              onChange={(e) => setTagDraft(e.target.value)}
+                              onKeyDown={handleTagKeyDown}
+                              onBlur={handleAddTag}
+                              placeholder="Add tag & press Enter..."
+                              className="flex-1 min-w-[140px] px-2 py-1 bg-transparent text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none"
+                            />
+                          </div>
+                        </div>
+
+                        {/* Featured Switch */}
+                        <button
+                          type="button"
+                          onClick={() => setFeatured(!featured)}
+                          className={`w-full flex items-center justify-between p-3.5 rounded-2xl border transition-all cursor-pointer ${
+                            featured
+                              ? "bg-amber-50 border-amber-300 shadow-xs"
+                              : "bg-slate-50 border-slate-200 hover:border-slate-300"
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5 text-left">
+                            <Sparkles
+                              className={`w-4 h-4 ${
+                                featured ? "text-[#FA6400]" : "text-slate-400"
+                              }`}
+                            />
+                            <div>
+                              <span className="text-xs font-bold text-slate-900 block">
+                                Pin as Featured Publication
+                              </span>
+                              <span className="text-[11px] text-slate-500">
+                                Displays as the hero spotlight banner on the blog directory
+                              </span>
+                            </div>
+                          </div>
+                          <div
+                            className={`w-10 h-6 rounded-full p-0.5 transition-colors ${
+                              featured ? "bg-[#FA6400]" : "bg-slate-300"
+                            }`}
+                          >
+                            <div
+                              className={`w-5 h-5 rounded-full bg-white shadow-sm transition-transform ${
+                                featured ? "translate-x-4" : "translate-x-0"
+                              }`}
+                            />
+                          </div>
+                        </button>
+                      </div>
+                    )}
+
+                    {/* TAB 2: EXECUTIVE STORY */}
+                    {activeTab === "narrative" && (
+                      <div className="space-y-5">
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                            Executive Lead Paragraph *
+                          </label>
+                          <textarea
+                            rows={4}
+                            value={lead}
+                            onChange={(e) => setLead(e.target.value)}
+                            placeholder="Write the opening architectural overview for readers..."
+                            className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#FA6400] focus:bg-white focus:ring-2 focus:ring-[#FA6400]/15 focus:outline-none leading-relaxed"
+                          />
+                        </div>
+
+                        {/* Interactive Takeaways List */}
+                        <div>
+                          <div className="flex items-center justify-between mb-2">
+                            <label className="text-xs font-semibold text-slate-700">
+                              Key Engineering Takeaways
+                            </label>
+                            <button
+                              type="button"
+                              onClick={handleAddTakeaway}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium cursor-pointer"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                              <span>Add Point</span>
+                            </button>
+                          </div>
+                          <div className="space-y-2">
+                            {takeaways.map((item, idx) => (
+                              <div key={idx} className="flex items-center gap-2">
+                                <CheckCircle2 className="w-4 h-4 text-[#FA6400] shrink-0" />
+                                <input
+                                  type="text"
+                                  value={item}
+                                  onChange={(e) =>
+                                    handleTakeawayChange(idx, e.target.value)
+                                  }
+                                  placeholder={`Takeaway #${idx + 1}...`}
+                                  className="flex-1 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:border-[#FA6400] focus:bg-white focus:outline-none"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemoveTakeaway(idx)}
+                                  className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                  title="Remove point"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                            Architecture Note Callout
+                          </label>
+                          <textarea
+                            rows={3}
+                            value={architectureNote}
+                            onChange={(e) => setArchitectureNote(e.target.value)}
+                            placeholder="Highlighted engineering note or system design insight..."
+                            className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#FA6400] focus:bg-white focus:outline-none leading-relaxed"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                            Executive Conclusion
+                          </label>
+                          <textarea
+                            rows={3}
+                            value={conclusion}
+                            onChange={(e) => setConclusion(e.target.value)}
+                            placeholder="Final production outcome or closing takeaway..."
+                            className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:border-[#FA6400] focus:bg-white focus:outline-none leading-relaxed"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {/* TAB 3: DEEP-DIVE SECTIONS */}
+                    {activeTab === "sections" && (
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between">
+                          <p className="text-xs text-slate-500">
+                            Write normal paragraphs separated by a blank line. No formatting code needed.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={handleAddSection}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-950 text-white text-xs font-medium hover:bg-slate-800 cursor-pointer shrink-0"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                            <span>Add Section</span>
+                          </button>
+                        </div>
+
+                        {sections.length === 0 ? (
+                          <div className="py-10 text-center rounded-2xl border border-dashed border-slate-300 bg-slate-50">
+                            <p className="text-xs text-slate-500 mb-3">
+                              No deep-dive sections added yet.
+                            </p>
+                            <button
+                              type="button"
+                              onClick={handleAddSection}
+                              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-950 text-white text-xs font-medium cursor-pointer"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                              <span>Add First Section</span>
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="space-y-4">
+                            {sections.map((sec, idx) => (
+                              <div
+                                key={idx}
+                                className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3"
+                              >
+                                <div className="flex items-center gap-2">
+                                  <span className="w-6 h-6 rounded-full bg-white border border-slate-200 text-[11px] font-bold text-slate-700 flex items-center justify-center shrink-0">
+                                    {idx + 1}
+                                  </span>
+                                  <input
+                                    type="text"
+                                    value={sec.subheading}
+                                    onChange={(e) =>
+                                      handleSectionChange(idx, "subheading", e.target.value)
+                                    }
+                                    placeholder="Section heading..."
+                                    className="flex-1 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm font-semibold text-slate-900 focus:border-[#FA6400] focus:outline-none"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRemoveSection(idx)}
+                                    className="p-2 rounded-xl text-rose-600 hover:bg-rose-100 cursor-pointer"
+                                    title="Remove section"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </button>
+                                </div>
+                                <textarea
+                                  rows={4}
+                                  value={sec.paragraphs.join("\n\n")}
+                                  onChange={(e) =>
+                                    handleSectionChange(idx, "paragraphs", e.target.value)
+                                  }
+                                  placeholder="Write section paragraphs in plain text..."
+                                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-700 focus:border-[#FA6400] focus:outline-none leading-relaxed"
+                                />
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* RIGHT PANE: LIVE NORMAL ARTICLE & CARD PREVIEW (5 Cols) */}
+                <div
+                  className={`lg:col-span-5 flex-col min-h-0 bg-slate-50/90 overflow-y-auto p-5 sm:p-6 ${
+                    mobileView === "preview" ? "flex" : "hidden lg:flex"
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600">
+                      <Eye className="w-4 h-4 text-[#FA6400]" />
+                      <span>Live Reader Preview</span>
+                    </span>
+                    <span className="text-[11px] font-mono text-slate-400">
+                      Normal View
+                    </span>
+                  </div>
+
+                  {/* Live Card Preview */}
+                  <div className="rounded-3xl overflow-hidden border border-slate-200 bg-white shadow-lg mb-5">
+                    <div className="relative aspect-[16/9] bg-slate-900 overflow-hidden">
+                      <img
+                        src={image || IMAGE_PRESETS[0].url}
+                        alt={title || "Cover preview"}
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
+                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase bg-slate-950/85 text-white border border-white/15">
+                        {category}
+                      </span>
+                      {featured && (
+                        <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase bg-[#FA6400] text-white shadow">
+                          Featured
+                        </span>
+                      )}
+                      {metricsHighlight && (
+                        <div className="absolute bottom-3 left-3 right-3 px-3 py-1.5 rounded-xl bg-slate-950/85 backdrop-blur-md border border-white/15 text-[11px] font-mono text-emerald-400 truncate">
+                          {metricsHighlight}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="p-5">
+                      <div className="flex items-center gap-2 text-[11px] font-mono text-slate-500 mb-2">
+                        <span className="flex items-center gap-1">
+                          <Clock className="w-3 h-3" />
+                          {readTime || "5 min read"}
+                        </span>
+                        <span>•</span>
+                        <span className="flex items-center gap-1">
+                          <Calendar className="w-3 h-3" />
+                          {publishDate || "DEC 2026"}
+                        </span>
+                      </div>
+
+                      <h3 className="text-lg font-bold font-['Space_Grotesk'] text-slate-950 leading-snug mb-2">
+                        {title.trim() || "Your Publication Title Appears Here"}
+                      </h3>
+
+                      <p className="text-xs text-slate-600 leading-relaxed mb-3 line-clamp-3">
+                        {summary.trim() ||
+                          "Write a brief summary on the left to preview how readers will see your publication card."}
+                      </p>
+
+                      <div className="flex flex-wrap gap-1.5">
+                        {tags.slice(0, 4).map((t) => (
+                          <span
+                            key={t}
+                            className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-slate-100 text-slate-600 border border-slate-200"
+                          >
+                            #{t}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Live Story & Takeaways Preview */}
+                  <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-4 shadow-xs">
+                    <div>
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-[#E65100] font-bold block mb-1">
+                        Executive Lead
+                      </span>
+                      <p className="text-xs text-slate-700 leading-relaxed">
+                        {lead.trim() ||
+                          "Your opening narrative paragraph will preview cleanly here as you type."}
+                      </p>
+                    </div>
+
+                    {takeaways.some((t) => t.trim()) && (
+                      <div className="pt-3 border-t border-slate-100">
+                        <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-bold block mb-2">
+                          Key Takeaways
+                        </span>
+                        <ul className="space-y-1.5">
+                          {takeaways
+                            .filter((t) => t.trim())
+                            .map((t, i) => (
+                              <li
+                                key={i}
+                                className="flex items-start gap-2 text-xs text-slate-700"
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                                <span>{t}</span>
+                              </li>
+                            ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Sticky Footer Action Bar */}
+              <div className="px-5 sm:px-7 py-3.5 border-t border-slate-200 bg-white flex flex-wrap items-center justify-between gap-3 shrink-0">
+                <div className="flex items-center gap-2 text-xs text-slate-500">
+                  <Bookmark className="w-3.5 h-3.5 text-[#FA6400]" />
+                  <span>
+                    Saves directly to <strong className="text-slate-700">Neon PostgreSQL</strong>
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2.5 ml-auto">
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="px-4 py-2 rounded-full text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSaving}
+                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider text-white bg-gradient-to-r from-[#FA6400] via-[#FF5500] to-[#E60038] hover:brightness-110 shadow-[0_6px_20px_rgba(250,100,0,0.3)] transition-all cursor-pointer disabled:opacity-60"
+                  >
+                    {isSaving ? (
+                      <>
+                        <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        <span>Saving...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Save className="w-3.5 h-3.5" />
+                        <span>{editingPost ? "Save Changes" : "Publish Now"}</span>
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
             </form>
           </motion.div>
@@ -535,4 +922,3 @@ export default function BlogEditorModal({
     </AnimatePresence>
   );
 }
-
