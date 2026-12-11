@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { ArrowUpRight, Compass, Sparkles } from "lucide-react";
+import { navigateTo } from "@/lib/router";
 
 export type AppPage =
   | "home"
@@ -46,15 +46,15 @@ export default function Navbar({ currentPage = "home", onNavigate }: NavbarProps
       onNavigate(page, targetId);
     } else {
       if (page === "services") {
-        window.location.hash = "/services";
+        navigateTo("/services");
       } else if (page === "blog") {
-        window.location.hash = "/blog";
+        navigateTo("/blog");
       } else if (page === "about") {
-        window.location.hash = "/about";
+        navigateTo("/about");
       } else if (page === "contact") {
-        window.location.hash = "/contact";
+        navigateTo("/contact");
       } else {
-        window.location.hash = targetId ? `/${targetId}` : "/";
+        navigateTo(targetId ? `/${targetId}` : "/");
         const el = document.getElementById(targetId);
         if (el) el.scrollIntoView({ behavior: "smooth" });
       }

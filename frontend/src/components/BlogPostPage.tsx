@@ -40,6 +40,7 @@ import {
 import BlogEditorModal from "@/components/BlogEditorModal";
 import { usePageMetadata } from "@/lib/head";
 import { useEditorAuth } from "@/lib/editorAuth";
+import { navigateTo } from "@/lib/router";
 
 interface BlogPostPageProps {
   post?: BlogPost | null;
@@ -220,7 +221,7 @@ export default function BlogPostPage({
     title: post ? `${post.title} — Engineering Publication` : "Engineering Publication",
     description: post?.summary || "VRPI Engineering Publication",
     ogImage: post?.image,
-    canonical: `https://vrpisc.com/#/blog/${targetId}`,
+    canonical: `https://vrpisc.com/blog/${targetId}`,
   });
 
   // Scroll to top on mount
@@ -354,7 +355,7 @@ export default function BlogPostPage({
                 <button
                   type="button"
                   onClick={() => {
-                    window.location.hash = `/editor/edit/${post.id}`;
+                    navigateTo(`/editor/edit/${post.id}`);
                   }}
                   className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-mono transition-colors cursor-pointer"
                 >
@@ -714,7 +715,7 @@ export default function BlogPostPage({
             {relatedPosts.map((relPost) => (
               <a
                 key={relPost.id}
-                href={`#/blog/${relPost.id}`}
+                href={`/blog/${relPost.id}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group flex flex-col justify-between rounded-3xl overflow-hidden border border-slate-200 bg-white hover:border-slate-300 hover:shadow-xl transition-all p-5 no-underline text-inherit cursor-pointer"

@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { usePageMetadata } from "@/lib/head";
+import { navigateTo } from "@/lib/router";
 
 interface NotFoundPageProps {
   onNavigateHome?: () => void;
@@ -29,12 +30,12 @@ interface NotFoundPageProps {
 }
 
 const POPULAR_DESTINATIONS = [
-  { label: "Mobile Engineering", path: "#/services", category: "Services 01" },
-  { label: "Enterprise Web Systems", path: "#/services", category: "Services 02" },
-  { label: "AI & Neural Edge Brief", path: "#/blog/embodied-ai-neuromorphic-edge", category: "R&D Paper" },
-  { label: "Kubernetes 99.999% Mesh", path: "#/blog/zero-downtime-kubernetes-mesh", category: "Architecture" },
-  { label: "Executive Leadership", path: "#/about", category: "Company" },
-  { label: "Book Technical Briefing", path: "#/contact", category: "Contact" },
+  { label: "Mobile Engineering", path: "/services", category: "Services 01" },
+  { label: "Enterprise Web Systems", path: "/services", category: "Services 02" },
+  { label: "AI & Neural Edge Brief", path: "/blog/embodied-ai-neuromorphic-2026", category: "R&D Paper" },
+  { label: "Kubernetes 99.999% Mesh", path: "/blog/zero-downtime-kubernetes-mesh", category: "Architecture" },
+  { label: "Executive Leadership", path: "/about", category: "Company" },
+  { label: "Book Technical Briefing", path: "/contact", category: "Contact" },
 ];
 
 export default function NotFoundPage({ onNavigateHome, onNavigatePage }: NotFoundPageProps) {
@@ -57,7 +58,7 @@ export default function NotFoundPage({ onNavigateHome, onNavigatePage }: NotFoun
     if (isPaused) return;
     if (countdown <= 0) {
       if (onNavigateHome) onNavigateHome();
-      else window.location.hash = "/";
+      else navigateTo("/");
       return;
     }
 
@@ -70,7 +71,7 @@ export default function NotFoundPage({ onNavigateHome, onNavigatePage }: NotFoun
 
   const currentPath =
     typeof window !== "undefined"
-      ? window.location.hash || window.location.pathname
+      ? window.location.pathname || "/404"
       : "/404";
 
   const copyDiagnostic = () => {
@@ -206,7 +207,7 @@ export default function NotFoundPage({ onNavigateHome, onNavigatePage }: NotFoun
             <button
               onClick={() => {
                 if (onNavigateHome) onNavigateHome();
-                else window.location.hash = "/";
+                else navigateTo("/");
               }}
               className="text-[#FA6400] hover:underline font-semibold cursor-pointer"
             >
@@ -298,7 +299,7 @@ export default function NotFoundPage({ onNavigateHome, onNavigatePage }: NotFoun
             type="button"
             onClick={() => {
               if (onNavigateHome) onNavigateHome();
-              else window.location.hash = "/";
+              else navigateTo("/");
             }}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider text-white bg-gradient-to-r from-[#FA6400] via-[#FF5500] to-[#E60038] shadow-[0_0_35px_rgba(250,100,0,0.5)] hover:shadow-[0_0_50px_rgba(250,100,0,0.7)] transition-all hover:scale-105 active:scale-95 cursor-pointer"
           >
@@ -307,7 +308,7 @@ export default function NotFoundPage({ onNavigateHome, onNavigatePage }: NotFoun
           </button>
 
           <a
-            href="#/services"
+            href="/services"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-xs sm:text-sm font-semibold text-slate-200 bg-white/10 hover:bg-white/15 border border-white/15 hover:border-white/25 backdrop-blur-xl transition-all hover:scale-105 active:scale-95 cursor-pointer"
           >
             <Layers className="w-4 h-4 text-[#FA6400]" />
@@ -315,7 +316,7 @@ export default function NotFoundPage({ onNavigateHome, onNavigatePage }: NotFoun
           </a>
 
           <a
-            href="#/blog"
+            href="/blog"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-xs sm:text-sm font-semibold text-slate-200 bg-white/10 hover:bg-white/15 border border-white/15 hover:border-white/25 backdrop-blur-xl transition-all hover:scale-105 active:scale-95 cursor-pointer"
           >
             <BookOpen className="w-4 h-4 text-cyan-400" />
@@ -323,7 +324,7 @@ export default function NotFoundPage({ onNavigateHome, onNavigatePage }: NotFoun
           </a>
 
           <a
-            href="#/contact"
+            href="/contact"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full text-xs sm:text-sm font-semibold text-slate-200 bg-white/10 hover:bg-white/15 border border-white/15 hover:border-white/25 backdrop-blur-xl transition-all hover:scale-105 active:scale-95 cursor-pointer"
           >
             <Mail className="w-4 h-4 text-emerald-400" />

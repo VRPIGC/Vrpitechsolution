@@ -121,7 +121,7 @@ export default function BlogSection() {
         {/* ============================================================ */}
         {featuredPost && (
           <motion.a
-            href={`#/blog/${featuredPost.id}`}
+            href={`/blog/${featuredPost.id}`}
             target="_blank"
             rel="noopener noreferrer"
             initial={prefersReducedMotion ? false : { opacity: 0, y: 25 }}
@@ -215,7 +215,7 @@ export default function BlogSection() {
           {gridPosts.map((post, idx) => (
             <motion.a
               key={post.id}
-              href={`#/blog/${post.id}`}
+              href={`/blog/${post.id}`}
               target="_blank"
               rel="noopener noreferrer"
               initial={prefersReducedMotion ? false : { opacity: 0, y: 30 }}

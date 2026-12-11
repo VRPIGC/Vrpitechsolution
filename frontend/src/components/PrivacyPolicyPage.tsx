@@ -4,6 +4,7 @@ import React, { useEffect } from "react";
 import { Shield, ArrowLeft, Lock, FileCheck, Eye, Database, Globe, Mail } from "lucide-react";
 import { motion } from "motion/react";
 import { usePageMetadata } from "@/lib/head";
+import { navigateTo } from "@/lib/router";
 
 interface PrivacyPolicyPageProps {
   onNavigateHome?: () => void;
@@ -27,7 +28,7 @@ export default function PrivacyPolicyPage({ onNavigateHome }: PrivacyPolicyPageP
           <button
             onClick={() => {
               if (onNavigateHome) onNavigateHome();
-              else window.location.hash = "/";
+              else navigateTo("/");
             }}
             className="inline-flex items-center gap-1.5 text-xs font-mono text-slate-500 hover:text-slate-900 transition-colors cursor-pointer group"
           >

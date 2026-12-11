@@ -257,11 +257,11 @@ export default function Footer() {
             <span className="hidden sm:inline text-slate-500">·</span>
             <span className="text-slate-400">ALL RIGHTS RESERVED.</span>
             <span className="hidden sm:inline text-slate-500">·</span>
-            <a href="#/privacy" className="text-slate-300 hover:text-[#FA6400] transition-colors underline underline-offset-2">
+            <a href="/privacy" className="text-slate-300 hover:text-[#FA6400] transition-colors underline underline-offset-2">
               Privacy Policy
             </a>
             <span className="text-slate-500">·</span>
-            <a href="#/terms" className="text-slate-300 hover:text-[#FA6400] transition-colors underline underline-offset-2">
+            <a href="/terms" className="text-slate-300 hover:text-[#FA6400] transition-colors underline underline-offset-2">
               Terms &amp; Conditions
             </a>
           </div>

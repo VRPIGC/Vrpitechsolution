@@ -33,6 +33,7 @@ import {
   deleteBlog,
 } from "@/lib/blogService";
 import BlogEditorPage from "@/components/BlogEditorPage";
+import { navigateTo } from "@/lib/router";
 
 interface EditorPageProps {
   editorMode?: "new" | "edit" | null;
@@ -271,10 +272,10 @@ export default function EditorPage({
       <BlogEditorPage
         editPostId={editorMode === "edit" ? editPostId : null}
         onCancel={() => {
-          window.location.hash = "/editor";
+          navigateTo("/editor");
         }}
         onSaved={() => {
-          window.location.hash = "/editor";
+          navigateTo("/editor");
           loadBlogs();
         }}
       />
@@ -328,7 +329,7 @@ export default function EditorPage({
             <button
               type="button"
               onClick={() => {
-                window.location.hash = "/editor/new";
+                navigateTo("/editor/new");
               }}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-[#FA6400] to-[#E60038] text-white text-xs font-mono font-bold uppercase tracking-wider shadow-md hover:brightness-110 transition-all cursor-pointer"
             >
@@ -409,7 +410,7 @@ export default function EditorPage({
             <button
               type="button"
               onClick={() => {
-                window.location.hash = "/editor/new";
+                navigateTo("/editor/new");
               }}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-slate-950 text-white text-xs font-mono cursor-pointer"
             >
@@ -460,7 +461,7 @@ export default function EditorPage({
 
                 <div className="flex items-center gap-2 shrink-0 self-end md:self-center">
                   <a
-                    href={`#/blog/${post.id}`}
+                    href={`/blog/${post.id}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-mono transition-colors no-underline"
@@ -472,7 +473,7 @@ export default function EditorPage({
                   <button
                     type="button"
                     onClick={() => {
-                      window.location.hash = `/editor/edit/${post.id}`;
+                      navigateTo(`/editor/edit/${post.id}`);
                     }}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-mono transition-colors cursor-pointer"
                   >

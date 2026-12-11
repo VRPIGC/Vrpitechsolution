@@ -20,6 +20,7 @@ import {
 import { useReducedMotion } from "@/providers/ReducedMotionProvider";
 import { usePageMetadata } from "@/lib/head";
 import { useEditorAuth } from "@/lib/editorAuth";
+import { navigateTo } from "@/lib/router";
 import {
   type BlogPost,
   type CreateBlogInput,
@@ -83,13 +84,13 @@ export default function BlogPage({ onNavigateHome }: { onNavigateHome?: () => vo
   }, [loadBlogs]);
 
   const handleOpenCreate = () => {
-    window.location.hash = "/editor/new";
+    navigateTo("/editor/new");
   };
 
   const handleOpenEdit = (e: React.MouseEvent, post: BlogPost) => {
     e.preventDefault();
     e.stopPropagation();
-    window.location.hash = `/editor/edit/${post.id}`;
+    navigateTo(`/editor/edit/${post.id}`);
   };
 
   const handleRequestDelete = (e: React.MouseEvent, post: BlogPost) => {
@@ -194,7 +195,7 @@ export default function BlogPage({ onNavigateHome }: { onNavigateHome?: () => vo
                   <span>New Publication</span>
                 </button>
                 <a
-                  href="#/editor"
+                  href="/editor"
                   className="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-mono transition-colors no-underline"
                 >
                   Studio
@@ -341,7 +342,7 @@ export default function BlogPage({ onNavigateHome }: { onNavigateHome?: () => vo
         {/* ========================================================= */}
         {!isLoading && featuredPost && (
           <motion.a
-            href={`#/blog/${featuredPost.id}`}
+            href={`/blog/${featuredPost.id}`}
             target="_blank"
             rel="noopener noreferrer"
             initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
@@ -462,7 +463,7 @@ export default function BlogPage({ onNavigateHome }: { onNavigateHome?: () => vo
             {gridPosts.map((post, idx) => (
               <motion.a
                 key={post.id}
-                href={`#/blog/${post.id}`}
+                href={`/blog/${post.id}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 30 }}

@@ -4,6 +4,7 @@ import React, { useEffect } from "react";
 import { FileText, ArrowLeft, ShieldCheck, Scale, Award, Code2, AlertTriangle, Building2 } from "lucide-react";
 import { motion } from "motion/react";
 import { usePageMetadata } from "@/lib/head";
+import { navigateTo } from "@/lib/router";
 
 interface TermsPageProps {
   onNavigateHome?: () => void;
@@ -27,7 +28,7 @@ export default function TermsPage({ onNavigateHome }: TermsPageProps) {
           <button
             onClick={() => {
               if (onNavigateHome) onNavigateHome();
-              else window.location.hash = "/";
+              else navigateTo("/");
             }}
             className="inline-flex items-center gap-1.5 text-xs font-mono text-slate-500 hover:text-slate-900 transition-colors cursor-pointer group"
           >

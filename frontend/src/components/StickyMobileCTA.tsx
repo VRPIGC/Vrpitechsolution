@@ -53,7 +53,7 @@ export default function StickyMobileCTA({ currentPage, onNavigateContact }: Stic
 
         {/* Primary Schedule CTA Button */}
         <a
-          href="#/contact"
+          href="/contact"
           onClick={(e) => {
             if (onNavigateContact) {
               e.preventDefault();

@@ -23,11 +23,18 @@ import { ReducedMotionProvider } from "@/providers/ReducedMotionProvider";
 import { LenisProvider } from "@/providers/LenisProvider";
 import { usePageMetadata } from "@/lib/head";
 import { trackPageView, initAnalytics } from "@/lib/analytics";
+import { navigateTo } from "@/lib/router";
 
-function getBlogIdFromHash(hash: string): string | null {
-  if (!hash) return null;
-  const clean = hash.replace(/^#\/?/, "");
-  const parts = clean.split("/").filter(Boolean);
+function getActiveRoutePath(pathname: string, hash: string): string {
+  // Support legacy #/... URLs by stripping the leading #
+  if (hash && hash.startsWith("#/")) {
+    return hash.slice(1);
+  }
+  return pathname || "/";
+}
+
+function getBlogIdFromPath(routePath: string): string | null {
+  const parts = routePath.replace(/^\/+/, "").split("/").filter(Boolean);
   if (parts[0] && parts[0].toLowerCase() === "blog" && parts[1]) {
     return parts[1].split("?")[0].trim();
   }
@@ -35,16 +42,9 @@ function getBlogIdFromHash(hash: string): string | null {
 }
 
 function getEditorSubRoute(
-  hash: string,
-  pathname?: string
+  routePath: string
 ): { mode: "new" | "edit" | null; postId: string | null } {
-  const source =
-    hash && hash.toLowerCase().includes("editor")
-      ? hash.replace(/^#\/?/, "")
-      : pathname
-      ? pathname.replace(/^\/+/, "")
-      : "";
-  const parts = source.split("/").filter(Boolean);
+  const parts = routePath.replace(/^\/+/, "").split("/").filter(Boolean);
   if (parts[0]?.toLowerCase() !== "editor") {
     return { mode: null, postId: null };
   }
@@ -57,13 +57,9 @@ function getEditorSubRoute(
   return { mode: null, postId: null };
 }
 
-function resolvePageFromHash(hash: string, pathname?: string): AppPage {
-  if (pathname && pathname.toLowerCase().replace(/\/+$/, "").startsWith("/editor")) {
-    return "editor";
-  }
-  if (!hash) return "home";
-  const clean = hash.replace(/^#\/?/, "").toLowerCase();
-  if (clean === "" || clean === "/" || clean === "hero" || clean === "projects" || clean === "ecosystem" || clean === "why-vrpi") {
+function resolvePageFromPath(routePath: string): AppPage {
+  const clean = routePath.replace(/^\/+/, "").toLowerCase();
+  if (clean === "" || clean === "hero" || clean === "projects" || clean === "ecosystem" || clean === "why-vrpi") {
     return "home";
   }
   if (clean.startsWith("service")) return "services";
@@ -81,14 +77,16 @@ function resolvePageFromHash(hash: string, pathname?: string): AppPage {
 export default function App() {
   const [currentPage, setCurrentPage] = useState<AppPage>(() => {
     if (typeof window !== "undefined") {
-      return resolvePageFromHash(window.location.hash, window.location.pathname);
+      const path = getActiveRoutePath(window.location.pathname, window.location.hash);
+      return resolvePageFromPath(path);
     }
     return "home";
   });
 
   const [blogPostId, setBlogPostId] = useState<string | null>(() => {
     if (typeof window !== "undefined") {
-      return getBlogIdFromHash(window.location.hash);
+      const path = getActiveRoutePath(window.location.pathname, window.location.hash);
+      return getBlogIdFromPath(path);
     }
     return null;
   });
@@ -98,7 +96,8 @@ export default function App() {
     postId: string | null;
   }>(() => {
     if (typeof window !== "undefined") {
-      return getEditorSubRoute(window.location.hash, window.location.pathname);
+      const path = getActiveRoutePath(window.location.pathname, window.location.hash);
+      return getEditorSubRoute(path);
     }
     return { mode: null, postId: null };
   });
@@ -113,31 +112,62 @@ export default function App() {
     canonical: "https://vrpisc.com/",
   });
 
-  // Initialize analytics telemetry
+  // Normalize legacy #/... URLs on initial load & initialize analytics
   useEffect(() => {
+    if (window.location.hash && window.location.hash.startsWith("#/")) {
+      const cleanPath = window.location.hash.slice(1);
+      window.history.replaceState({}, "", cleanPath);
+    }
     initAnalytics(false);
-    trackPageView(window.location.hash || "/");
+    trackPageView(window.location.pathname || "/");
   }, []);
 
-  // Keep state in sync with URL hash & browser back/forward buttons
+  // Keep state in sync with History API (popstate), hashchange, and internal <a> clicks
   useEffect(() => {
-    const handleHashChange = () => {
+    const syncRoute = () => {
       setIsNavigating(true);
-      const hash = window.location.hash;
-      const resolved = resolvePageFromHash(hash, window.location.pathname);
-      const detectedBlogId = getBlogIdFromHash(hash);
+      const path = getActiveRoutePath(window.location.pathname, window.location.hash);
+      const resolved = resolvePageFromPath(path);
+      const detectedBlogId = getBlogIdFromPath(path);
 
       setCurrentPage(resolved);
       setBlogPostId(detectedBlogId);
-      setEditorRoute(getEditorSubRoute(hash, window.location.pathname));
-      trackPageView(hash || "/");
+      setEditorRoute(getEditorSubRoute(path));
+      trackPageView(path || "/");
 
-      const timer = setTimeout(() => setIsNavigating(false), 280);
-      return () => clearTimeout(timer);
+      setTimeout(() => setIsNavigating(false), 280);
     };
 
-    window.addEventListener("hashchange", handleHashChange);
-    return () => window.removeEventListener("hashchange", handleHashChange);
+    const handleInternalLinkClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+        return;
+      }
+      const target = e.target as HTMLElement | null;
+      const anchor = target?.closest("a");
+      if (!anchor) return;
+      if (anchor.target && anchor.target !== "_self") return;
+      if (anchor.origin !== window.location.origin) return;
+
+      const href = anchor.getAttribute("href");
+      if (!href || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("tel:")) {
+        return;
+      }
+
+      if (href.startsWith("/")) {
+        e.preventDefault();
+        navigateTo(href);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    };
+
+    window.addEventListener("popstate", syncRoute);
+    window.addEventListener("hashchange", syncRoute);
+    document.addEventListener("click", handleInternalLinkClick);
+    return () => {
+      window.removeEventListener("popstate", syncRoute);
+      window.removeEventListener("hashchange", syncRoute);
+      document.removeEventListener("click", handleInternalLinkClick);
+    };
   }, []);
 
   const handleNavigate = (page: AppPage, targetId?: string) => {
@@ -146,32 +176,32 @@ export default function App() {
     setCurrentPage(page);
 
     if (page === "services") {
-      window.location.hash = "/services";
+      navigateTo("/services");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else if (page === "blog") {
-      window.location.hash = "/blog";
+      navigateTo("/blog");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else if (page === "about") {
-      window.location.hash = "/about";
+      navigateTo("/about");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else if (page === "contact") {
-      window.location.hash = "/contact";
+      navigateTo("/contact");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else if (page === "thank-you") {
-      window.location.hash = "/thank-you";
+      navigateTo("/thank-you");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else if (page === "privacy") {
-      window.location.hash = "/privacy";
+      navigateTo("/privacy");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else if (page === "terms") {
-      window.location.hash = "/terms";
+      navigateTo("/terms");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else if (page === "editor") {
-      window.location.hash = "/editor";
+      navigateTo("/editor");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
       if (targetId && targetId !== "hero") {
-        window.location.hash = `/${targetId}`;
+        navigateTo(`/${targetId}`);
         setTimeout(() => {
           const el = document.getElementById(targetId);
           if (el) {
@@ -179,7 +209,7 @@ export default function App() {
           }
         }, 60);
       } else {
-        window.location.hash = "/";
+        navigateTo("/");
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
     }

@@ -5,6 +5,7 @@ import { CheckCircle2, Calendar, PhoneCall, Mail, ArrowRight, ShieldCheck, Clock
 import { motion } from "motion/react";
 import confetti from "canvas-confetti";
 import { usePageMetadata } from "@/lib/head";
+import { navigateTo } from "@/lib/router";
 
 interface ThankYouPageProps {
   onNavigateHome?: () => void;
@@ -157,7 +158,7 @@ export default function ThankYouPage({ onNavigateHome, onNavigateBlog }: ThankYo
                 type="button"
                 onClick={() => {
                   if (onNavigateHome) onNavigateHome();
-                  else window.location.hash = "/";
+                  else navigateTo("/");
                 }}
                 className="w-full sm:w-auto px-6 py-2.5 rounded-full font-mono text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-[#FA6400] to-[#E60038] text-white hover:brightness-110 transition-all text-center shadow-md cursor-pointer flex items-center justify-center gap-2"
               >

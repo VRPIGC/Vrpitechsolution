@@ -396,7 +396,7 @@ export default function ContactPage({ onNavigateHome }: { onNavigateHome?: () =>
                   </p>
                   <div className="flex flex-col sm:flex-row items-center gap-3">
                     <a
-                      href="#/thank-you"
+                      href="/thank-you"
                       className="px-6 py-2.5 rounded-xl font-mono text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-[#FA6400] to-[#E60038] text-white hover:brightness-110 transition-all cursor-pointer shadow-md"
                     >
                       View Formal Confirmation
@@ -610,7 +610,7 @@ export default function ContactPage({ onNavigateHome }: { onNavigateHome?: () =>
                     <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                     <span>
                       By submitting, you agree to our{" "}
-                      <a href="#/privacy" className="text-slate-700 underline hover:text-[#FA6400]">
+                      <a href="/privacy" className="text-slate-700 underline hover:text-[#FA6400]">
                         Privacy Policy
                       </a>{" "}
                       and bilateral enterprise NDA confidentiality safeguards.

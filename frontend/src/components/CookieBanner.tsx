@@ -87,7 +87,7 @@ export default function CookieBanner({ onNavigatePrivacy }: CookieBannerProps) {
 
             <div className="flex items-center justify-between gap-2 pt-1 border-t border-white/10">
               <a
-                href="#/privacy"
+                href="/privacy"
                 onClick={(e) => {
                   if (onNavigatePrivacy) {
                     e.preventDefault();
