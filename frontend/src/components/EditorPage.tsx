@@ -22,6 +22,7 @@ import {
   ArrowLeft,
   Calendar,
   Clock,
+  RefreshCw,
 } from "lucide-react";
 import { usePageMetadata } from "@/lib/head";
 import { loginEditor, useEditorAuth } from "@/lib/editorAuth";
@@ -89,10 +90,10 @@ export default function EditorPage({
   }, [isEditor]);
 
   useEffect(() => {
-    if (isEditor) {
+    if (isEditor && !editorMode) {
       loadBlogs();
     }
-  }, [isEditor, loadBlogs]);
+  }, [isEditor, editorMode, loadBlogs]);
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -304,6 +305,17 @@ export default function EditorPage({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={loadBlogs}
+              disabled={isLoading}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-mono font-semibold transition-colors cursor-pointer disabled:opacity-60"
+              title="Reload blogs from Neon PostgreSQL"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
+              <span>Load Blogs</span>
+            </button>
+
             <button
               type="button"
               onClick={onNavigateBlog}
