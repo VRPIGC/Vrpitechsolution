@@ -14,3 +14,4 @@ export function navigateTo(path: string, replace: boolean = false) {
     window.dispatchEvent(new PopStateEvent("popstate"));
   }
 }
+
