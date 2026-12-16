@@ -1,15 +1,19 @@
 /**
  * Dynamic Document Head & SEO Meta Tags Manager
- * Dynamically updates document.title, description, and Open Graph tags per page
+ * Dynamically updates document.title, description, keywords, and Open Graph tags per page
+ * and applies Neon PostgreSQL site_seo overrides automatically.
  */
 
 import { useEffect } from "react";
+import { getCachedSeoForPath, SEO_UPDATED_EVENT } from "@/lib/seoService";
 
 export interface PageMetaOptions {
   title: string;
   description?: string;
+  keywords?: string;
   ogImage?: string;
   canonical?: string;
+  skipSiteOverride?: boolean;
 }
 
 export const DEFAULT_META: PageMetaOptions = {
@@ -26,6 +30,7 @@ export const DEFAULT_META: PageMetaOptions = {
 export function updatePageMetadata({
   title,
   description = DEFAULT_META.description,
+  keywords,
   ogImage = DEFAULT_META.ogImage,
   canonical = DEFAULT_META.canonical,
 }: PageMetaOptions) {
@@ -52,6 +57,9 @@ export function updatePageMetadata({
   setMeta("name", "title", formattedTitle);
   if (description) {
     setMeta("name", "description", description);
+  }
+  if (keywords) {
+    setMeta("name", "keywords", keywords);
   }
 
   // 4. Update Open Graph
@@ -91,7 +99,32 @@ export function updatePageMetadata({
  */
 export function usePageMetadata(options: PageMetaOptions) {
   useEffect(() => {
-    updatePageMetadata(options);
-  }, [options.title, options.description, options.ogImage, options.canonical]);
-}
+    const apply = () => {
+      if (!options.skipSiteOverride && typeof window !== "undefined") {
+        const override = getCachedSeoForPath(window.location.pathname);
+        if (override) {
+          updatePageMetadata({
+            title: override.metaTitle || options.title,
+            description: override.metaDescription || options.description,
+            keywords: override.metaKeywords || options.keywords,
+            ogImage: override.ogImage || options.ogImage,
+            canonical: options.canonical,
+          });
+          return;
+        }
+      }
+      updatePageMetadata(options);
+    };
 
+    apply();
+    window.addEventListener(SEO_UPDATED_EVENT, apply);
+    return () => window.removeEventListener(SEO_UPDATED_EVENT, apply);
+  }, [
+    options.title,
+    options.description,
+    options.keywords,
+    options.ogImage,
+    options.canonical,
+    options.skipSiteOverride,
+  ]);
+}

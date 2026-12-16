@@ -23,6 +23,8 @@ import {
   Calendar,
   Clock,
   RefreshCw,
+  Globe,
+  FileText,
 } from "lucide-react";
 import { usePageMetadata } from "@/lib/head";
 import { loginEditor, useEditorAuth } from "@/lib/editorAuth";
@@ -33,6 +35,7 @@ import {
   deleteBlog,
 } from "@/lib/blogService";
 import BlogEditorPage from "@/components/BlogEditorPage";
+import SiteSeoManager from "@/components/SiteSeoManager";
 import { navigateTo } from "@/lib/router";
 
 interface EditorPageProps {
@@ -64,6 +67,7 @@ export default function EditorPage({
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
   // Dashboard state
+  const [studioTab, setStudioTab] = useState<"publications" | "seo">("publications");
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [dbError, setDbError] = useState<string | null>(null);
@@ -348,6 +352,39 @@ export default function EditorPage({
           </div>
         </div>
 
+        {/* Studio Mode Switcher: Publications vs Site-Wide SEO */}
+        <div className="flex items-center gap-2 mb-6">
+          <button
+            type="button"
+            onClick={() => setStudioTab("publications")}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-mono font-semibold transition-all cursor-pointer border ${
+              studioTab === "publications"
+                ? "bg-slate-950 text-white border-slate-950 shadow-sm"
+                : "bg-slate-100 text-slate-600 border-slate-200 hover:text-slate-900"
+            }`}
+          >
+            <FileText className="w-3.5 h-3.5" />
+            <span>Publications ({posts.length})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setStudioTab("seo")}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-mono font-semibold transition-all cursor-pointer border ${
+              studioTab === "seo"
+                ? "bg-gradient-to-r from-[#FA6400] to-[#E60038] text-white border-transparent shadow-sm"
+                : "bg-slate-100 text-slate-600 border-slate-200 hover:text-slate-900"
+            }`}
+          >
+            <Globe className="w-3.5 h-3.5" />
+            <span>SEO &amp; Meta Tags</span>
+          </button>
+        </div>
+
+        {studioTab === "seo" ? (
+          <SiteSeoManager />
+        ) : (
+          <>
         {/* DB Error Alert */}
         {dbError && (
           <div className="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-mono flex items-center justify-between gap-3">
@@ -493,6 +530,8 @@ export default function EditorPage({
               </div>
             ))}
           </div>
+        )}
+          </>
         )}
       </div>
 

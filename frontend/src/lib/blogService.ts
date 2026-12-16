@@ -26,6 +26,13 @@ export interface ArticleSection {
   };
 }
 
+export interface BlogSeoMeta {
+  metaTitle?: string;
+  metaDescription?: string;
+  metaKeywords?: string;
+  canonicalUrl?: string;
+}
+
 export interface BlogPost {
   id: string;
   category: BlogCategory | string;
@@ -47,6 +54,7 @@ export interface BlogPost {
     keyTakeaways: string[];
     architectureNote: string;
     conclusion: string;
+    seo?: BlogSeoMeta;
   };
   sections?: ArticleSection[];
 }
@@ -455,6 +463,7 @@ export interface CreateBlogInput {
     keyTakeaways: string[];
     architectureNote: string;
     conclusion: string;
+    seo?: BlogSeoMeta;
   };
   sections?: ArticleSection[];
 }

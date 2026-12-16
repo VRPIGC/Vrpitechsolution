@@ -218,10 +218,15 @@ export default function BlogPostPage({
   }, [targetId]);
 
   usePageMetadata({
-    title: post ? `${post.title} — Engineering Publication` : "Engineering Publication",
-    description: post?.summary || "VRPI Engineering Publication",
+    title: post
+      ? post.content?.seo?.metaTitle || `${post.title} — Engineering Publication`
+      : "Engineering Publication",
+    description: post?.content?.seo?.metaDescription || post?.summary,
+    keywords: post?.content?.seo?.metaKeywords || post?.tags?.join(", "),
     ogImage: post?.image,
-    canonical: `https://vrpisc.com/blog/${targetId}`,
+    canonical:
+      post?.content?.seo?.canonicalUrl || `https://vrpisc.com/blog/${targetId}`,
+    skipSiteOverride: true,
   });
 
   // Scroll to top on mount

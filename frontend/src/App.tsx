@@ -24,6 +24,7 @@ import { LenisProvider } from "@/providers/LenisProvider";
 import { usePageMetadata } from "@/lib/head";
 import { trackPageView, initAnalytics } from "@/lib/analytics";
 import { navigateTo } from "@/lib/router";
+import { fetchAllPageSeo } from "@/lib/seoService";
 
 function getActiveRoutePath(pathname: string, hash: string): string {
   // Support legacy #/... URLs by stripping the leading #
@@ -120,6 +121,7 @@ export default function App() {
     }
     initAnalytics(false);
     trackPageView(window.location.pathname || "/");
+    fetchAllPageSeo().catch(() => {});
   }, []);
 
   // Keep state in sync with History API (popstate), hashchange, and internal <a> clicks

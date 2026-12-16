@@ -23,6 +23,7 @@ import {
   Upload,
   Link2,
   ExternalLink,
+  Globe,
 } from "lucide-react";
 import { compressImageFileToDataUrl } from "@/lib/imageUpload";
 import {
@@ -51,7 +52,7 @@ const IMAGE_PRESETS = [
   { label: "Software Arch", url: "/images/it-showcase/software-architecture.jpg" },
 ];
 
-type EditorTab = "basics" | "narrative" | "sections";
+type EditorTab = "basics" | "narrative" | "sections" | "seo";
 
 export default function BlogEditorPage({
   editPostId,
@@ -92,6 +93,10 @@ export default function BlogEditorPage({
   const [sections, setSections] = useState<ArticleSection[]>([
     { subheading: "1. Architectural Overview", paragraphs: [""] },
   ]);
+  const [metaTitle, setMetaTitle] = useState("");
+  const [metaDescription, setMetaDescription] = useState("");
+  const [metaKeywords, setMetaKeywords] = useState("");
+  const [canonicalUrl, setCanonicalUrl] = useState("");
 
   const [activeTab, setActiveTab] = useState<EditorTab>("basics");
   const [previewMode, setPreviewMode] = useState<"card" | "article">("card");
@@ -143,6 +148,10 @@ export default function BlogEditorPage({
             ? post.sections
             : [{ subheading: "1. Architectural Overview", paragraphs: [""] }]
         );
+        setMetaTitle(post.content?.seo?.metaTitle || "");
+        setMetaDescription(post.content?.seo?.metaDescription || "");
+        setMetaKeywords(post.content?.seo?.metaKeywords || "");
+        setCanonicalUrl(post.content?.seo?.canonicalUrl || "");
       } catch (err: any) {
         if (!active) return;
         setLoadError(err?.message || "Failed to load publication from database.");
@@ -366,6 +375,18 @@ export default function BlogEditorPage({
         conclusion:
           conclusion.trim() ||
           "Deployed across enterprise production workloads with full observability.",
+        seo:
+          metaTitle.trim() ||
+          metaDescription.trim() ||
+          metaKeywords.trim() ||
+          canonicalUrl.trim()
+            ? {
+                metaTitle: metaTitle.trim() || undefined,
+                metaDescription: metaDescription.trim() || undefined,
+                metaKeywords: metaKeywords.trim() || undefined,
+                canonicalUrl: canonicalUrl.trim() || undefined,
+              }
+            : undefined,
       },
       sections: cleanedSections,
     };
@@ -557,6 +578,22 @@ export default function BlogEditorPage({
                 >
                   <Layers className="w-3.5 h-3.5" />
                   <span>3. Deep-Dive Sections ({sections.length})</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab("seo");
+                    setPreviewMode("article");
+                  }}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
+                    activeTab === "seo"
+                      ? "bg-slate-950 text-white shadow-sm"
+                      : "bg-white text-slate-600 border border-slate-200 hover:text-slate-900"
+                  }`}
+                >
+                  <Globe className="w-3.5 h-3.5" />
+                  <span>4. SEO &amp; Meta</span>
                 </button>
               </div>
 
@@ -1179,6 +1216,104 @@ export default function BlogEditorPage({
                         ))}
                       </div>
                     )}
+                  </div>
+                )}
+
+                {activeTab === "seo" && (
+                  <div className="space-y-5">
+                    <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                      <span className="text-[11px] font-mono uppercase tracking-wider text-slate-500 font-semibold block">
+                        Google Search (SERP) Live Preview
+                      </span>
+                      <div className="text-xs text-emerald-700 font-mono truncate">
+                        {canonicalUrl.trim() ||
+                          `https://vrpitechsolutions.com/blog/${editPostId || "your-article-slug"}`}
+                      </div>
+                      <div className="text-base sm:text-lg font-semibold text-blue-700 leading-snug line-clamp-1">
+                        {metaTitle.trim() || title.trim() || "Publication Meta Title"}
+                      </div>
+                      <div className="text-xs text-slate-600 leading-relaxed line-clamp-2">
+                        {metaDescription.trim() ||
+                          summary.trim() ||
+                          "Meta description will appear here in Google search results."}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="text-xs font-semibold text-slate-700">
+                          Meta Title (SEO Title Tag)
+                        </label>
+                        <span
+                          className={`text-[11px] font-mono ${
+                            (metaTitle || title).length > 65
+                              ? "text-amber-600"
+                              : "text-emerald-600"
+                          }`}
+                        >
+                          {(metaTitle || title).length} / 60 chars
+                        </span>
+                      </div>
+                      <input
+                        type="text"
+                        value={metaTitle}
+                        onChange={(e) => setMetaTitle(e.target.value)}
+                        placeholder={title || "Custom SEO title (defaults to Publication Title)"}
+                        className="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:border-[#FA6400] focus:bg-white focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="text-xs font-semibold text-slate-700">
+                          Meta Description
+                        </label>
+                        <span
+                          className={`text-[11px] font-mono ${
+                            (metaDescription || summary).length > 165
+                              ? "text-amber-600"
+                              : "text-emerald-600"
+                          }`}
+                        >
+                          {(metaDescription || summary).length} / 160 chars
+                        </span>
+                      </div>
+                      <textarea
+                        rows={3}
+                        value={metaDescription}
+                        onChange={(e) => setMetaDescription(e.target.value)}
+                        placeholder={summary || "Custom SEO description (defaults to Summary)"}
+                        className="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:border-[#FA6400] focus:bg-white focus:outline-none leading-relaxed"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                          Meta Keywords (Comma Separated)
+                        </label>
+                        <input
+                          type="text"
+                          value={metaKeywords}
+                          onChange={(e) => setMetaKeywords(e.target.value)}
+                          placeholder={tags.join(", ") || "AI, Cloud, Architecture"}
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-800 focus:border-[#FA6400] focus:bg-white focus:outline-none"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                          Canonical URL (Optional)
+                        </label>
+                        <input
+                          type="text"
+                          value={canonicalUrl}
+                          onChange={(e) => setCanonicalUrl(e.target.value)}
+                          placeholder="https://vrpitechsolutions.com/blog/..."
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-800 focus:border-[#FA6400] focus:bg-white focus:outline-none"
+                        />
+                      </div>
+                    </div>
                   </div>
                 )}
 
