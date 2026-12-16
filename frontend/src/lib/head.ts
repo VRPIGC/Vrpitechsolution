@@ -1,18 +1,24 @@
 /**
  * Dynamic Document Head & SEO Meta Tags Manager
- * Dynamically updates document.title, description, keywords, and Open Graph tags per page
- * and applies Neon PostgreSQL site_seo overrides automatically.
+ * Dynamically updates document.title, description, keywords, robots, custom meta tags,
+ * and Open Graph tags per page, applying Neon PostgreSQL site_seo overrides automatically.
  */
 
 import { useEffect } from "react";
-import { getCachedSeoForPath, SEO_UPDATED_EVENT } from "@/lib/seoService";
+import {
+  type CustomMetaTag,
+  getCachedSeoForPath,
+  SEO_UPDATED_EVENT,
+} from "@/lib/seoService";
 
 export interface PageMetaOptions {
   title: string;
   description?: string;
   keywords?: string;
+  robots?: string;
   ogImage?: string;
   canonical?: string;
+  customTags?: CustomMetaTag[];
   skipSiteOverride?: boolean;
 }
 
@@ -31,8 +37,10 @@ export function updatePageMetadata({
   title,
   description = DEFAULT_META.description,
   keywords,
+  robots,
   ogImage = DEFAULT_META.ogImage,
   canonical = DEFAULT_META.canonical,
+  customTags = [],
 }: PageMetaOptions) {
   if (typeof document === "undefined") return;
 
@@ -60,6 +68,9 @@ export function updatePageMetadata({
   }
   if (keywords) {
     setMeta("name", "keywords", keywords);
+  }
+  if (robots) {
+    setMeta("name", "robots", robots);
   }
 
   // 4. Update Open Graph
@@ -92,6 +103,21 @@ export function updatePageMetadata({
   if (ogImage) {
     setMeta("property", "twitter:image", ogImage);
   }
+
+  // 6. Apply custom meta tags managed from Editor Portal
+  document
+    .querySelectorAll('meta[data-vrpi-custom-meta="true"]')
+    .forEach((el) => el.remove());
+
+  for (const custom of customTags) {
+    if (!custom.name?.trim() || !custom.content?.trim()) continue;
+    const isProperty = custom.name.includes(":");
+    const tag = document.createElement("meta");
+    tag.setAttribute(isProperty ? "property" : "name", custom.name.trim());
+    tag.setAttribute("content", custom.content.trim());
+    tag.setAttribute("data-vrpi-custom-meta", "true");
+    document.head.appendChild(tag);
+  }
 }
 
 /**
@@ -107,8 +133,10 @@ export function usePageMetadata(options: PageMetaOptions) {
             title: override.metaTitle || options.title,
             description: override.metaDescription || options.description,
             keywords: override.metaKeywords || options.keywords,
+            robots: override.robots || options.robots,
             ogImage: override.ogImage || options.ogImage,
-            canonical: options.canonical,
+            canonical: override.canonicalUrl || options.canonical,
+            customTags: override.customTags || options.customTags,
           });
           return;
         }
@@ -123,6 +151,7 @@ export function usePageMetadata(options: PageMetaOptions) {
     options.title,
     options.description,
     options.keywords,
+    options.robots,
     options.ogImage,
     options.canonical,
     options.skipSiteOverride,
