@@ -29,9 +29,9 @@ export const DEFAULT_PAGE_SEO: PageSeoConfig[] = [
       "We turn complexity into working software. Full-stack digital engineering partner building intelligent digital products, scalable software platforms, and cloud infrastructure.",
     metaKeywords:
       "Digital Engineering, Enterprise Software, AI & Automation, Cloud Infrastructure, VRPI Tech Solutions",
-    ogImage: "https://vrpisc.com/og-image.png",
+    ogImage: "https://vrpitechsolutions.com/og-image.png",
     robots: "index, follow",
-    canonicalUrl: "https://vrpisc.com/",
+    canonicalUrl: "https://vrpitechsolutions.com/",
     customTags: [],
   },
   {
@@ -43,9 +43,9 @@ export const DEFAULT_PAGE_SEO: PageSeoConfig[] = [
       "Explore VRPI six core engineering disciplines: Mobile applications, Enterprise web platforms, BPO operations, DOOH smart media, and edge systems.",
     metaKeywords:
       "Mobile App Engineering, Enterprise Web Platforms, BPO Operations, DOOH Smart Media, Cloud Architecture",
-    ogImage: "https://vrpisc.com/og-image.png",
+    ogImage: "https://vrpitechsolutions.com/og-image.png",
     robots: "index, follow",
-    canonicalUrl: "https://vrpisc.com/services",
+    canonicalUrl: "https://vrpitechsolutions.com/services",
     customTags: [],
   },
   {
@@ -57,9 +57,9 @@ export const DEFAULT_PAGE_SEO: PageSeoConfig[] = [
       "Peer-reviewed architectural briefs, distributed systems post-mortems, and engineering benchmarks authored directly by VRPI principal engineers.",
     metaKeywords:
       "Engineering Blog, Distributed Systems, AI Architecture, Post-Quantum Security, Cloud Benchmarks",
-    ogImage: "https://vrpisc.com/og-image.png",
+    ogImage: "https://vrpitechsolutions.com/og-image.png",
     robots: "index, follow",
-    canonicalUrl: "https://vrpisc.com/blog",
+    canonicalUrl: "https://vrpitechsolutions.com/blog",
     customTags: [],
   },
   {
@@ -71,9 +71,9 @@ export const DEFAULT_PAGE_SEO: PageSeoConfig[] = [
       "Learn about VRPI Tech Solutions, our principal engineering fellows, ISO/IEC certified governance, global campuses, and culture of technical rigor.",
     metaKeywords:
       "VRPI Leadership, Engineering Governance, Hyderabad Tech Campus, Enterprise Software Partner",
-    ogImage: "https://vrpisc.com/og-image.png",
+    ogImage: "https://vrpitechsolutions.com/og-image.png",
     robots: "index, follow",
-    canonicalUrl: "https://vrpisc.com/about",
+    canonicalUrl: "https://vrpitechsolutions.com/about",
     customTags: [],
   },
   {
@@ -85,9 +85,9 @@ export const DEFAULT_PAGE_SEO: PageSeoConfig[] = [
       "Schedule a technical brief with VRPI Principal Systems Architects. Guaranteed SLA response within 2 business hours under mutual NDA.",
     metaKeywords:
       "Contact VRPI, Technical Consultation, Enterprise Architecture Briefing, Software Inquiry",
-    ogImage: "https://vrpisc.com/og-image.png",
+    ogImage: "https://vrpitechsolutions.com/og-image.png",
     robots: "index, follow",
-    canonicalUrl: "https://vrpisc.com/contact",
+    canonicalUrl: "https://vrpitechsolutions.com/contact",
     customTags: [],
   },
   {
@@ -98,9 +98,9 @@ export const DEFAULT_PAGE_SEO: PageSeoConfig[] = [
     metaDescription:
       "Your enterprise inquiry has been registered. A Principal Architect will respond within 2 business hours.",
     metaKeywords: "VRPI Inquiry Confirmation, Architecture Briefing",
-    ogImage: "https://vrpisc.com/og-image.png",
+    ogImage: "https://vrpitechsolutions.com/og-image.png",
     robots: "noindex, follow",
-    canonicalUrl: "https://vrpisc.com/thank-you",
+    canonicalUrl: "https://vrpitechsolutions.com/thank-you",
     customTags: [],
   },
   {
@@ -111,9 +111,9 @@ export const DEFAULT_PAGE_SEO: PageSeoConfig[] = [
     metaDescription:
       "Learn how VRPI Tech Solutions safeguards corporate confidentiality, technical briefs, and personal data under global compliance frameworks.",
     metaKeywords: "Privacy Policy, Data Protection, GDPR, DPDP Act, Enterprise NDA",
-    ogImage: "https://vrpisc.com/og-image.png",
+    ogImage: "https://vrpitechsolutions.com/og-image.png",
     robots: "index, follow",
-    canonicalUrl: "https://vrpisc.com/privacy",
+    canonicalUrl: "https://vrpitechsolutions.com/privacy",
     customTags: [],
   },
   {
@@ -124,9 +124,9 @@ export const DEFAULT_PAGE_SEO: PageSeoConfig[] = [
     metaDescription:
       "Review VRPI Tech Solutions Master Services Agreement, software engineering standards, IP ownership, and operational SLA commitments.",
     metaKeywords: "Terms and Conditions, Master Services Agreement, IP Ownership, SLA",
-    ogImage: "https://vrpisc.com/og-image.png",
+    ogImage: "https://vrpitechsolutions.com/og-image.png",
     robots: "index, follow",
-    canonicalUrl: "https://vrpisc.com/terms",
+    canonicalUrl: "https://vrpitechsolutions.com/terms",
     customTags: [],
   },
   {
@@ -137,9 +137,9 @@ export const DEFAULT_PAGE_SEO: PageSeoConfig[] = [
     metaDescription:
       "The requested route does not exist in the VRPI Tech Solutions system registry.",
     metaKeywords: "404, Page Not Found, VRPI Tech Solutions",
-    ogImage: "https://vrpisc.com/og-image.png",
+    ogImage: "https://vrpitechsolutions.com/og-image.png",
     robots: "noindex, nofollow",
-    canonicalUrl: "https://vrpisc.com/404",
+    canonicalUrl: "https://vrpitechsolutions.com/404",
     customTags: [],
   },
 ];

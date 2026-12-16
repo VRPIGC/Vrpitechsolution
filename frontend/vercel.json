@@ -1,9 +1,8 @@
 {
   "rewrites": [
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/((?!assets/|images/|api/|index\\.html|.*\\..*).*)",
+      "destination": "/api/render?path=/$1"
     }
   ]
 }
-
