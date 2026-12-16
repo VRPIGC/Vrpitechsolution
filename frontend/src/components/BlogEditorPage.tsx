@@ -94,6 +94,7 @@ export default function BlogEditorPage({
   ]);
 
   const [activeTab, setActiveTab] = useState<EditorTab>("basics");
+  const [previewMode, setPreviewMode] = useState<"card" | "article">("card");
   const [mobileView, setMobileView] = useState<"edit" | "preview">("edit");
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -512,7 +513,10 @@ export default function BlogEditorPage({
               <div className="px-5 sm:px-7 py-3.5 border-b border-slate-100 flex items-center gap-2 overflow-x-auto no-scrollbar bg-slate-50/70">
                 <button
                   type="button"
-                  onClick={() => setActiveTab("basics")}
+                  onClick={() => {
+                    setActiveTab("basics");
+                    setPreviewMode("card");
+                  }}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
                     activeTab === "basics"
                       ? "bg-slate-950 text-white shadow-sm"
@@ -525,7 +529,10 @@ export default function BlogEditorPage({
 
                 <button
                   type="button"
-                  onClick={() => setActiveTab("narrative")}
+                  onClick={() => {
+                    setActiveTab("narrative");
+                    setPreviewMode("article");
+                  }}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
                     activeTab === "narrative"
                       ? "bg-slate-950 text-white shadow-sm"
@@ -538,7 +545,10 @@ export default function BlogEditorPage({
 
                 <button
                   type="button"
-                  onClick={() => setActiveTab("sections")}
+                  onClick={() => {
+                    setActiveTab("sections");
+                    setPreviewMode("article");
+                  }}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
                     activeTab === "sections"
                       ? "bg-slate-950 text-white shadow-sm"
@@ -1204,7 +1214,7 @@ export default function BlogEditorPage({
 
             {/* RIGHT COLUMN: STICKY LIVE READER PREVIEW (5 Cols) */}
             <div
-              className={`lg:col-span-5 lg:sticky lg:top-28 space-y-5 ${
+              className={`lg:col-span-5 lg:sticky lg:top-28 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto pr-1 space-y-4 ${
                 mobileView === "preview" ? "block" : "hidden lg:block"
               }`}
             >
@@ -1213,12 +1223,35 @@ export default function BlogEditorPage({
                   <Eye className="w-4 h-4 text-[#FA6400]" />
                   <span>Live Reader Preview</span>
                 </span>
-                <span className="text-[11px] font-mono text-slate-400">
-                  Normal View
-                </span>
+
+                <div className="flex items-center p-0.5 rounded-full bg-white border border-slate-200 text-[11px] font-mono shadow-xs">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewMode("card")}
+                    className={`px-2.5 py-1 rounded-full transition-all cursor-pointer ${
+                      previewMode === "card"
+                        ? "bg-slate-950 text-white font-semibold"
+                        : "text-slate-500 hover:text-slate-800"
+                    }`}
+                  >
+                    Card
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewMode("article")}
+                    className={`px-2.5 py-1 rounded-full transition-all cursor-pointer ${
+                      previewMode === "article"
+                        ? "bg-slate-950 text-white font-semibold"
+                        : "text-slate-500 hover:text-slate-800"
+                    }`}
+                  >
+                    Article
+                  </button>
+                </div>
               </div>
 
-              {/* Card Preview */}
+              {/* Card Preview (shown in Card mode) */}
+              {previewMode === "card" && (
               <div className="rounded-3xl overflow-hidden border border-slate-200 bg-white shadow-lg">
                 <div className="relative aspect-[16/9] bg-slate-900 overflow-hidden">
                   <img
@@ -1276,8 +1309,10 @@ export default function BlogEditorPage({
                   </div>
                 </div>
               </div>
+              )}
 
-              {/* Lead & Takeaways Preview */}
+              {/* Lead, Takeaways & Sections Preview (shown at top in Article mode) */}
+              {previewMode === "article" && (
               <div className="rounded-3xl border border-slate-200 bg-white p-5 space-y-4 shadow-sm">
                 <div>
                   <span className="text-[10px] font-mono uppercase tracking-wider text-[#E65100] font-bold block mb-1">
@@ -1392,6 +1427,7 @@ export default function BlogEditorPage({
                   </div>
                 )}
               </div>
+              )}
             </div>
           </div>
         </form>
