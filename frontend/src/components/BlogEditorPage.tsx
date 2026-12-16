@@ -22,6 +22,7 @@ import {
   Loader2,
   Upload,
   Link2,
+  ExternalLink,
 } from "lucide-react";
 import { compressImageFileToDataUrl } from "@/lib/imageUpload";
 import {
@@ -1306,6 +1307,88 @@ export default function BlogEditorPage({
                           </li>
                         ))}
                     </ul>
+                  </div>
+                )}
+
+                {/* Deep-Dive Sections Live Preview */}
+                {sections.some(
+                  (s) =>
+                    s.subheading.trim() ||
+                    s.paragraphs.some((p) => p.trim()) ||
+                    s.image ||
+                    (s.links && s.links.length > 0)
+                ) && (
+                  <div className="pt-3 border-t border-slate-100 space-y-4">
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-bold block">
+                      Article Sections Preview
+                    </span>
+
+                    {sections.map((sec, sIdx) => (
+                      <div key={sIdx} className="space-y-2.5">
+                        {sec.subheading.trim() && (
+                          <h4 className="text-sm font-bold font-['Space_Grotesk'] text-slate-950">
+                            {sec.subheading}
+                          </h4>
+                        )}
+
+                        {sec.paragraphs
+                          .filter((p) => p.trim())
+                          .map((pText, pIdx) => (
+                            <p
+                              key={pIdx}
+                              className="text-xs text-slate-600 leading-relaxed"
+                            >
+                              {pText}
+                            </p>
+                          ))}
+
+                        {sec.image && (
+                          <figure
+                            className={`rounded-xl overflow-hidden border border-slate-200 bg-slate-50 mx-auto transition-all duration-200 ${
+                              sec.imageSize === "small"
+                                ? "w-[45%]"
+                                : sec.imageSize === "medium"
+                                ? "w-[65%]"
+                                : sec.imageSize === "large"
+                                ? "w-[85%]"
+                                : "w-full"
+                            }`}
+                          >
+                            <img
+                              src={sec.image}
+                              alt={sec.imageCaption || sec.subheading}
+                              className={`w-full transition-all duration-200 ${
+                                (sec.imageFit || "contain") === "contain"
+                                  ? "h-auto object-contain"
+                                  : "max-h-36 object-cover"
+                              }`}
+                            />
+                            {sec.imageCaption && (
+                              <figcaption className="px-2.5 py-1.5 text-[10px] font-mono text-slate-500 border-t border-slate-200 bg-white">
+                                {sec.imageCaption}
+                              </figcaption>
+                            )}
+                          </figure>
+                        )}
+
+                        {sec.links &&
+                          sec.links.some((l) => l.label.trim() && l.url.trim()) && (
+                            <div className="flex flex-wrap gap-1.5 pt-1">
+                              {sec.links
+                                .filter((l) => l.label.trim() && l.url.trim())
+                                .map((lnk, lIdx) => (
+                                  <span
+                                    key={lIdx}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-orange-50 border border-orange-200 text-[#E65100] text-[10px] font-medium"
+                                  >
+                                    <span>{lnk.label}</span>
+                                    <ExternalLink className="w-2.5 h-2.5 shrink-0" />
+                                  </span>
+                                ))}
+                            </div>
+                          )}
+                      </div>
+                    ))}
                   </div>
                 )}
               </div>
