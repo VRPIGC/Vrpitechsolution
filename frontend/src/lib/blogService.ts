@@ -17,6 +17,8 @@ export interface ArticleSection {
   paragraphs: string[];
   image?: string;
   imageCaption?: string;
+  imageSize?: "small" | "medium" | "large" | "full";
+  imageFit?: "cover" | "contain";
   links?: BacklinkItem[];
   callout?: {
     title: string;

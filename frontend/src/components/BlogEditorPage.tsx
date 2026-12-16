@@ -204,7 +204,7 @@ export default function BlogEditorPage({
 
   const handleSectionChange = (
     index: number,
-    field: "subheading" | "paragraphs" | "image" | "imageCaption",
+    field: "subheading" | "paragraphs" | "image" | "imageCaption" | "imageSize" | "imageFit",
     value: string
   ) => {
     setSections((prev) =>
@@ -218,6 +218,18 @@ export default function BlogEditorPage({
         }
         if (field === "imageCaption") {
           return { ...sec, imageCaption: value || undefined };
+        }
+        if (field === "imageSize") {
+          return {
+            ...sec,
+            imageSize: (value || "full") as ArticleSection["imageSize"],
+          };
+        }
+        if (field === "imageFit") {
+          return {
+            ...sec,
+            imageFit: (value || "contain") as ArticleSection["imageFit"],
+          };
         }
         return {
           ...sec,
@@ -973,21 +985,104 @@ export default function BlogEditorPage({
                               </div>
 
                               {sec.image ? (
-                                <div className="rounded-xl overflow-hidden border border-slate-200 bg-white">
-                                  <img
-                                    src={sec.image}
-                                    alt={sec.imageCaption || sec.subheading}
-                                    className="w-full max-h-48 object-cover"
-                                  />
-                                  <input
-                                    type="text"
-                                    value={sec.imageCaption || ""}
-                                    onChange={(e) =>
-                                      handleSectionChange(idx, "imageCaption", e.target.value)
-                                    }
-                                    placeholder="Optional image caption..."
-                                    className="w-full px-3 py-2 text-xs text-slate-700 border-t border-slate-200 focus:outline-none"
-                                  />
+                                <div className="space-y-2.5">
+                                  {/* Live Image Size & Fit Controls */}
+                                  <div className="flex flex-wrap items-center justify-between gap-2 p-2 rounded-xl bg-white border border-slate-200">
+                                    <div className="flex items-center gap-1">
+                                      <span className="text-[10px] font-mono uppercase text-slate-500 mr-1">
+                                        Size:
+                                      </span>
+                                      {(
+                                        [
+                                          { id: "small", label: "S" },
+                                          { id: "medium", label: "M" },
+                                          { id: "large", label: "L" },
+                                          { id: "full", label: "Full" },
+                                        ] as const
+                                      ).map((opt) => {
+                                        const currentSize = sec.imageSize || "full";
+                                        const active = currentSize === opt.id;
+                                        return (
+                                          <button
+                                            key={opt.id}
+                                            type="button"
+                                            onClick={() =>
+                                              handleSectionChange(idx, "imageSize", opt.id)
+                                            }
+                                            className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold transition-all cursor-pointer ${
+                                              active
+                                                ? "bg-slate-950 text-white shadow-xs"
+                                                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                                            }`}
+                                          >
+                                            {opt.label}
+                                          </button>
+                                        );
+                                      })}
+                                    </div>
+
+                                    <div className="flex items-center gap-1">
+                                      <span className="text-[10px] font-mono uppercase text-slate-500 mr-1">
+                                        Fit:
+                                      </span>
+                                      {(
+                                        [
+                                          { id: "contain", label: "Full Banner" },
+                                          { id: "cover", label: "Crop" },
+                                        ] as const
+                                      ).map((fitOpt) => {
+                                        const currentFit = sec.imageFit || "contain";
+                                        const active = currentFit === fitOpt.id;
+                                        return (
+                                          <button
+                                            key={fitOpt.id}
+                                            type="button"
+                                            onClick={() =>
+                                              handleSectionChange(idx, "imageFit", fitOpt.id)
+                                            }
+                                            className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all cursor-pointer ${
+                                              active
+                                                ? "bg-[#FA6400] text-white shadow-xs"
+                                                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                                            }`}
+                                          >
+                                            {fitOpt.label}
+                                          </button>
+                                        );
+                                      })}
+                                    </div>
+                                  </div>
+
+                                  <div
+                                    className={`rounded-xl overflow-hidden border border-slate-200 bg-white mx-auto transition-all duration-200 ${
+                                      sec.imageSize === "small"
+                                        ? "w-[45%]"
+                                        : sec.imageSize === "medium"
+                                        ? "w-[65%]"
+                                        : sec.imageSize === "large"
+                                        ? "w-[85%]"
+                                        : "w-full"
+                                    }`}
+                                  >
+                                    <img
+                                      src={sec.image}
+                                      alt={sec.imageCaption || sec.subheading}
+                                      className={`w-full transition-all duration-200 ${
+                                        (sec.imageFit || "contain") === "contain"
+                                          ? "h-auto object-contain"
+                                          : "max-h-48 object-cover"
+                                      }`}
+                                    />
+                                    <input
+                                      type="text"
+                                      value={sec.imageCaption || ""}
+                                      onChange={(e) =>
+                                        handleSectionChange(idx, "imageCaption", e.target.value)
+                                      }
+                                      placeholder="Optional image caption..."
+                                      className="w-full px-3 py-2 text-xs text-slate-700 border-t border-slate-200 focus:outline-none"
+                                    />
+                                  </div>
                                 </div>
                               ) : (
                                 <input

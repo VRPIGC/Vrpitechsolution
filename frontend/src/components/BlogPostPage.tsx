@@ -500,13 +500,27 @@ export default function BlogPostPage({
                 ))}
 
                 {sec.image && (
-                  <figure className="my-6 rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 shadow-sm">
+                  <figure
+                    className={`my-6 rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 shadow-sm mx-auto ${
+                      sec.imageSize === "small"
+                        ? "max-w-sm"
+                        : sec.imageSize === "medium"
+                        ? "max-w-lg"
+                        : sec.imageSize === "large"
+                        ? "max-w-2xl"
+                        : "w-full"
+                    }`}
+                  >
                     <img
                       src={sec.image}
                       alt={sec.imageCaption || sec.subheading}
                       loading="lazy"
                       decoding="async"
-                      className="w-full max-h-[460px] object-cover"
+                      className={`w-full ${
+                        sec.imageFit === "contain"
+                          ? "h-auto object-contain"
+                          : "max-h-[460px] object-cover"
+                      }`}
                     />
                     {sec.imageCaption && (
                       <figcaption className="px-4 py-2.5 text-xs font-mono text-slate-500 border-t border-slate-200 bg-white">
