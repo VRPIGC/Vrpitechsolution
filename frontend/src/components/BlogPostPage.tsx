@@ -526,6 +526,32 @@ export default function BlogPostPage({
                     </p>
                   </div>
                 )}
+
+                {sec.links && sec.links.length > 0 && (
+                  <div className="pt-2 flex flex-wrap gap-2">
+                    {sec.links.map((lnk, lIdx) => {
+                      const isExternal = /^https?:\/\//i.test(lnk.url);
+                      const relAttr =
+                        lnk.rel === "sponsored"
+                          ? "sponsored nofollow noopener noreferrer"
+                          : lnk.rel === "nofollow"
+                          ? "nofollow noopener noreferrer"
+                          : "noopener";
+                      return (
+                        <a
+                          key={lIdx}
+                          href={lnk.url}
+                          target={isExternal ? "_blank" : undefined}
+                          rel={isExternal ? relAttr : undefined}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-orange-50 hover:bg-orange-100 border border-orange-200 text-[#E65100] text-xs font-medium transition-colors no-underline"
+                        >
+                          <span>{lnk.label}</span>
+                          <ExternalLink className="w-3 h-3 shrink-0" />
+                        </a>
+                      );
+                    })}
+                  </div>
+                )}
               </section>
             ))}
 

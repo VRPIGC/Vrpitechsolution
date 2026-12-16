@@ -6,11 +6,18 @@ export type BlogCategory =
   | "Zero-Trust Security"
   | "Fintech & High-Throughput";
 
+export interface BacklinkItem {
+  label: string;
+  url: string;
+  rel?: "dofollow" | "nofollow" | "sponsored";
+}
+
 export interface ArticleSection {
   subheading: string;
   paragraphs: string[];
   image?: string;
   imageCaption?: string;
+  links?: BacklinkItem[];
   callout?: {
     title: string;
     body: string;

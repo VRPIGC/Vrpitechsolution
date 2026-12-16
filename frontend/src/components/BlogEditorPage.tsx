@@ -21,11 +21,13 @@ import {
   X,
   Loader2,
   Upload,
+  Link2,
 } from "lucide-react";
 import { compressImageFileToDataUrl } from "@/lib/imageUpload";
 import {
   type BlogPost,
   type ArticleSection,
+  type BacklinkItem,
   type CreateBlogInput,
   BLOG_CATEGORIES,
   fetchBlogById,
@@ -258,6 +260,51 @@ export default function BlogEditorPage({
     }
   };
 
+  const handleAddSectionLink = (sectionIndex: number) => {
+    setSections((prev) =>
+      prev.map((sec, idx) =>
+        idx === sectionIndex
+          ? {
+              ...sec,
+              links: [
+                ...(sec.links || []),
+                { label: "", url: "", rel: "dofollow" },
+              ],
+            }
+          : sec
+      )
+    );
+  };
+
+  const handleUpdateSectionLink = (
+    sectionIndex: number,
+    linkIndex: number,
+    field: keyof BacklinkItem,
+    value: string
+  ) => {
+    setSections((prev) =>
+      prev.map((sec, idx) => {
+        if (idx !== sectionIndex) return sec;
+        const updatedLinks = (sec.links || []).map((lnk, lIdx) =>
+          lIdx === linkIndex ? { ...lnk, [field]: value } : lnk
+        );
+        return { ...sec, links: updatedLinks };
+      })
+    );
+  };
+
+  const handleRemoveSectionLink = (sectionIndex: number, linkIndex: number) => {
+    setSections((prev) =>
+      prev.map((sec, idx) => {
+        if (idx !== sectionIndex) return sec;
+        return {
+          ...sec,
+          links: (sec.links || []).filter((_, lIdx) => lIdx !== linkIndex),
+        };
+      })
+    );
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -275,6 +322,13 @@ export default function BlogEditorPage({
         ...s,
         subheading: s.subheading.trim(),
         paragraphs: s.paragraphs.map((p) => p.trim()).filter(Boolean),
+        links: (s.links || [])
+          .map((l) => ({
+            label: l.label.trim(),
+            url: l.url.trim(),
+            rel: l.rel || "dofollow",
+          }))
+          .filter((l) => l.label && l.url),
       }))
       .filter((s) => s.subheading && s.paragraphs.length > 0);
 
@@ -945,6 +999,74 @@ export default function BlogEditorPage({
                                   placeholder="Or paste an image URL for this section..."
                                   className="w-full px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-700 focus:border-[#FA6400] focus:outline-none"
                                 />
+                              )}
+                            </div>
+
+                            {/* Optional Backlinks / Reference Links */}
+                            <div className="pt-2 border-t border-slate-200/80 space-y-2.5">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="text-[11px] font-semibold text-slate-600 flex items-center gap-1.5">
+                                  <Link2 className="w-3.5 h-3.5 text-[#FA6400]" />
+                                  <span>Backlinks &amp; Reference Links (Optional)</span>
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleAddSectionLink(idx)}
+                                  className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-[11px] font-medium cursor-pointer transition-colors"
+                                >
+                                  <Plus className="w-3 h-3" />
+                                  <span>Add Backlink</span>
+                                </button>
+                              </div>
+
+                              {(sec.links || []).length > 0 && (
+                                <div className="space-y-2">
+                                  {(sec.links || []).map((lnk, lIdx) => (
+                                    <div
+                                      key={lIdx}
+                                      className="grid grid-cols-1 sm:grid-cols-12 gap-2 p-2.5 rounded-xl bg-white border border-slate-200 items-center"
+                                    >
+                                      <input
+                                        type="text"
+                                        value={lnk.label}
+                                        onChange={(e) =>
+                                          handleUpdateSectionLink(idx, lIdx, "label", e.target.value)
+                                        }
+                                        placeholder="Anchor text (e.g., VRPI Cloud Services)"
+                                        className="sm:col-span-4 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:border-[#FA6400] focus:bg-white focus:outline-none"
+                                      />
+                                      <input
+                                        type="text"
+                                        value={lnk.url}
+                                        onChange={(e) =>
+                                          handleUpdateSectionLink(idx, lIdx, "url", e.target.value)
+                                        }
+                                        placeholder="https://example.com or /services"
+                                        className="sm:col-span-5 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:border-[#FA6400] focus:bg-white focus:outline-none"
+                                      />
+                                      <select
+                                        value={lnk.rel || "dofollow"}
+                                        onChange={(e) =>
+                                          handleUpdateSectionLink(idx, lIdx, "rel", e.target.value)
+                                        }
+                                        className="sm:col-span-2 px-2 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] font-mono text-slate-700 focus:border-[#FA6400] focus:outline-none"
+                                        title="SEO Link Attribute"
+                                      >
+                                        <option value="dofollow">Dofollow</option>
+                                        <option value="nofollow">Nofollow</option>
+                                        <option value="sponsored">Sponsored</option>
+                                      </select>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleRemoveSectionLink(idx, lIdx)}
+                                        className="sm:col-span-1 p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer flex items-center justify-center"
+                                        title="Remove backlink"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
+                                    </div>
+                                  ))}
+                                </div>
                               )}
                             </div>
                           </div>
