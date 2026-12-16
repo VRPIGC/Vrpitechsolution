@@ -1223,6 +1223,9 @@ export default function BlogEditorPage({
                   <Eye className="w-4 h-4 text-[#FA6400]" />
                   <span>Live Reader Preview</span>
                 </span>
+                <span className="text-[11px] font-mono text-slate-400">
+                  Normal View
+                </span>
 
                 <div className="flex items-center p-0.5 rounded-full bg-white border border-slate-200 text-[11px] font-mono shadow-xs">
                   <button
@@ -1250,6 +1253,7 @@ export default function BlogEditorPage({
                 </div>
               </div>
 
+              {/* Card Preview */}
               {/* Card Preview (shown in Card mode) */}
               {previewMode === "card" && (
               <div className="rounded-3xl overflow-hidden border border-slate-200 bg-white shadow-lg">
@@ -1311,6 +1315,7 @@ export default function BlogEditorPage({
               </div>
               )}
 
+              {/* Lead & Takeaways Preview */}
               {/* Lead, Takeaways & Sections Preview (shown at top in Article mode) */}
               {previewMode === "article" && (
               <div className="rounded-3xl border border-slate-200 bg-white p-5 space-y-4 shadow-sm">
