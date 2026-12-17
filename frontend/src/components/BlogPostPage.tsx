@@ -312,7 +312,7 @@ export default function BlogPostPage({
   const relatedPosts = allPosts.filter((p) => p.id !== post.id).slice(0, 3);
 
   return (
-    <div className="w-full bg-white text-slate-900 min-h-screen pt-28 sm:pt-32 pb-20 font-sans relative">
+    <div className="w-full bg-white text-slate-900 min-h-screen pt-32 sm:pt-36 pb-24 sm:pb-20 font-sans relative overflow-x-hidden">
       {/* Top Reading Progress Bar */}
       <motion.div
         className="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#FA6400] via-[#FF5500] to-[#E60038] z-[60] origin-left"
@@ -330,8 +330,8 @@ export default function BlogPostPage({
         {/* ========================================================= */}
         {/* TOP BREADCRUMB & BACK ACTION BAR                          */}
         {/* ========================================================= */}
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-200">
-          <div className="flex items-center gap-2 text-xs font-mono text-slate-500">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-200 min-w-0">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-mono text-slate-500 min-w-0">
             <button
               type="button"
               onClick={onNavigateHome}
@@ -434,11 +434,11 @@ export default function BlogPostPage({
             </span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-black font-['Space_Grotesk'] text-slate-950 tracking-tight leading-[1.1] mb-5">
+          <h1 className="text-2xl sm:text-4xl lg:text-5xl xl:text-6xl font-black font-['Space_Grotesk'] text-slate-950 tracking-tight leading-[1.12] mb-4 sm:mb-5 break-words">
             {post.title}
           </h1>
 
-          <p className="text-base sm:text-xl text-slate-600 leading-relaxed font-normal max-w-4xl">
+          <p className="text-sm sm:text-xl text-slate-600 leading-relaxed font-normal max-w-4xl">
             {post.summary}
           </p>
         </header>
@@ -446,7 +446,7 @@ export default function BlogPostPage({
         {/* ========================================================= */}
         {/* FULL-WIDTH HERO IMAGE & METRICS BANNER                    */}
         {/* ========================================================= */}
-        <div className="relative rounded-3xl overflow-hidden aspect-[21/9] min-h-[280px] sm:min-h-[380px] lg:min-h-[440px] mb-12 border border-slate-200 shadow-xl bg-slate-950">
+        <div className="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden aspect-[16/10] sm:aspect-[21/9] mb-8 sm:mb-12 border border-slate-200 shadow-xl bg-slate-950">
           <img
             src={post.image}
             alt={`Detailed engineering architecture schematic for ${post.title}`}
@@ -456,9 +456,9 @@ export default function BlogPostPage({
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
           {post.metricsHighlight && (
-            <div className="absolute bottom-4 left-4 right-4 sm:left-8 sm:right-auto sm:max-w-lg p-3.5 sm:p-4 rounded-2xl bg-slate-950/90 backdrop-blur-md border border-white/20 text-xs sm:text-sm font-mono text-emerald-400 flex items-center gap-3 shadow-2xl">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-              <span>{post.metricsHighlight}</span>
+            <div className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-8 sm:right-auto sm:max-w-lg p-2.5 sm:p-4 rounded-xl sm:rounded-2xl bg-slate-950/90 backdrop-blur-md border border-white/20 text-[11px] sm:text-sm font-mono text-emerald-400 flex items-center gap-2.5 shadow-2xl">
+              <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+              <span className="truncate">{post.metricsHighlight}</span>
             </div>
           )}
         </div>
@@ -468,7 +468,7 @@ export default function BlogPostPage({
         {/* ========================================================= */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start mb-16">
           {/* Main Reading Pane (8 Columns) */}
-          <article className="lg:col-span-8 space-y-8 text-slate-700 leading-relaxed">
+          <article className="lg:col-span-8 min-w-0 space-y-6 sm:space-y-8 text-slate-700 leading-relaxed">
             {/* Executive Lead Paragraph */}
             <div className="text-lg sm:text-xl text-slate-900 font-medium leading-relaxed border-l-4 border-[#FA6400] pl-6 py-2 bg-orange-50/50 rounded-r-2xl">
               {post.content.lead}
@@ -506,13 +506,13 @@ export default function BlogPostPage({
 
                 {sec.image && (
                   <figure
-                    className={`my-6 rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 shadow-sm mx-auto ${
+                    className={`my-5 sm:my-6 w-full rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 shadow-sm mx-auto ${
                       sec.imageSize === "small"
-                        ? "max-w-sm"
+                        ? "sm:max-w-sm"
                         : sec.imageSize === "medium"
-                        ? "max-w-lg"
+                        ? "sm:max-w-lg"
                         : sec.imageSize === "large"
-                        ? "max-w-2xl"
+                        ? "sm:max-w-2xl"
                         : "w-full"
                     }`}
                   >
@@ -815,7 +815,7 @@ export default function BlogPostPage({
             </p>
           </div>
 
-          <div className="w-full lg:w-auto min-w-[320px]">
+          <div className="w-full lg:w-auto lg:min-w-[320px]">
             {newsletterSubscribed ? (
               <div className="flex items-center gap-2.5 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-mono">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
