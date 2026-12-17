@@ -19,7 +19,7 @@ function replaceMetaTag(
 ): string {
   const safe = escapeHtml(content);
   const regex = new RegExp(
-    `<meta\\s+${attr}=["']${key}["'][^>]*content=["'][^"']*["'][^>]*\\/?>`,
+    `<meta\\s+${attr}=["']${key}["'][\\s\\S]*?content=["'][^"']*["'][\\s\\S]*?\\/?>`,
     "i"
   );
   const replacement = `<meta ${attr}="${key}" content="${safe}" />`;
@@ -30,7 +30,10 @@ function replaceMetaTag(
 }
 
 export default async function handler(req: any, res: any) {
-  const host = req.headers["x-forwarded-host"] || req.headers.host || "vrpitechsolutions.com";
+  const host =
+    req.headers["x-forwarded-host"] ||
+    req.headers.host ||
+    "vrpitechsolutions.com";
   const proto = req.headers["x-forwarded-proto"] || "https";
   const rawPath =
     typeof req.query?.path === "string"
@@ -61,6 +64,7 @@ export default async function handler(req: any, res: any) {
     let metaKeywords = "";
     let robots = "";
     let ogImage = "";
+    let customTags: Array<{ name: string; content: string }> = [];
 
     const blogMatch = normalizedPath.match(/^\/blog\/([^/]+)$/i);
     if (blogMatch) {
@@ -82,7 +86,7 @@ export default async function handler(req: any, res: any) {
       }
     } else {
       const rows = (await sql.query(
-        `SELECT meta_title, meta_description, meta_keywords, og_image, robots FROM site_seo WHERE LOWER(route_path) = LOWER($1) LIMIT 1`,
+        `SELECT meta_title, meta_description, meta_keywords, og_image, robots, custom_tags FROM site_seo WHERE LOWER(route_path) = LOWER($1) LIMIT 1`,
         [normalizedPath]
       )) as Record<string, any>[];
 
@@ -93,26 +97,31 @@ export default async function handler(req: any, res: any) {
         metaKeywords = row.meta_keywords || "";
         ogImage = row.og_image || "";
         robots = row.robots || "";
+        if (Array.isArray(row.custom_tags)) {
+          customTags = row.custom_tags;
+        }
       }
     }
 
     if (metaTitle) {
-      const formattedTitle = metaTitle.includes("VRPI")
-        ? metaTitle
-        : `${metaTitle} | VRPI TECH SOLUTIONS`;
       html = html.replace(
         /<title>[^<]*<\/title>/i,
-        `<title>${escapeHtml(formattedTitle)}</title>`
+        `<title>${escapeHtml(metaTitle)}</title>`
       );
-      html = replaceMetaTag(html, "name", "title", formattedTitle);
-      html = replaceMetaTag(html, "property", "og:title", formattedTitle);
-      html = replaceMetaTag(html, "property", "twitter:title", formattedTitle);
+      html = replaceMetaTag(html, "name", "title", metaTitle);
+      html = replaceMetaTag(html, "property", "og:title", metaTitle);
+      html = replaceMetaTag(html, "property", "twitter:title", metaTitle);
     }
 
     if (metaDescription) {
       html = replaceMetaTag(html, "name", "description", metaDescription);
       html = replaceMetaTag(html, "property", "og:description", metaDescription);
-      html = replaceMetaTag(html, "property", "twitter:description", metaDescription);
+      html = replaceMetaTag(
+        html,
+        "property",
+        "twitter:description",
+        metaDescription
+      );
     }
 
     if (metaKeywords) {
@@ -128,14 +137,27 @@ export default async function handler(req: any, res: any) {
         ? ogImage
         : `${proto}://${host}${ogImage.startsWith("/") ? "" : "/"}${ogImage}`;
       html = replaceMetaTag(html, "property", "og:image", absoluteOg);
+      html = replaceMetaTag(html, "property", "og:image:secure_url", absoluteOg);
       html = replaceMetaTag(html, "property", "twitter:image", absoluteOg);
     }
+
+    if (customTags.length > 0) {
+      const tagsHtml = customTags
+        .filter((t) => t.name && t.content)
+        .map((t) => {
+          const attr = t.name.includes(":") ? "property" : "name";
+          return `  <meta ${attr}="${escapeHtml(t.name)}" content="${escapeHtml(t.content)}" />`;
+        })
+        .join("\n");
+      if (tagsHtml) {
+        html = html.replace("</head>", `${tagsHtml}\n  </head>`);
+      }
+    }
   } catch {
-    // Graceful fallback to static index.html if DB query fails or times out
+    // Graceful fallback to static index.html if DB query fails
   }
 
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.setHeader("Cache-Control", "s-maxage=10, stale-while-revalidate=60");
+  res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
   res.status(200).send(html);
 }
-

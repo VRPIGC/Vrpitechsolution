@@ -1,12 +1,8 @@
 {
-  "rewrites": [
-    {
-      "source": "/sitemap.xml",
-      "destination": "/api/sitemap"
-    },
-    {
-      "source": "/((?!assets/|images/|api/|index\\.html|.*\\..*).*)",
-      "destination": "/api/render?path=/$1"
-    }
+  "routes": [
+    { "src": "^/sitemap\\.xml$", "dest": "/api/sitemap" },
+    { "src": "^/$", "dest": "/api/render?path=/" },
+    { "handle": "filesystem" },
+    { "src": "^/(?!api/).*$", "dest": "/api/render?path=$0" }
   ]
 }

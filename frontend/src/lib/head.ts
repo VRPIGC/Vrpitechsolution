@@ -20,6 +20,7 @@ export interface PageMetaOptions {
   canonical?: string;
   customTags?: CustomMetaTag[];
   skipSiteOverride?: boolean;
+  exactTitle?: boolean;
 }
 
 export const DEFAULT_META: PageMetaOptions = {
@@ -41,13 +42,15 @@ export function updatePageMetadata({
   ogImage = DEFAULT_META.ogImage,
   canonical = DEFAULT_META.canonical,
   customTags = [],
+  exactTitle = false,
 }: PageMetaOptions) {
   if (typeof document === "undefined") return;
 
   // 1. Update Title
-  const formattedTitle = title.includes("VRPI")
-    ? title
-    : `${title} | VRPI TECH SOLUTIONS`;
+  const formattedTitle =
+    exactTitle || title.includes("VRPI")
+      ? title
+      : `${title} | VRPI TECH SOLUTIONS`;
   document.title = formattedTitle;
 
   // 2. Helper to set or create meta tag
@@ -137,6 +140,7 @@ export function usePageMetadata(options: PageMetaOptions) {
             ogImage: override.ogImage || options.ogImage,
             canonical: override.canonicalUrl || options.canonical,
             customTags: override.customTags || options.customTags,
+            exactTitle: Boolean(override.metaTitle),
           });
           return;
         }
