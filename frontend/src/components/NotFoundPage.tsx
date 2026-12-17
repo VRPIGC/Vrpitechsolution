@@ -75,7 +75,7 @@ export default function NotFoundPage({ onNavigateHome, onNavigatePage }: NotFoun
       : "/404";
 
   const copyDiagnostic = () => {
-    const text = `VRPI_DIAGNOSTIC_ERR_404\nHOST: https://vrpisc.com\nTARGET: ${currentPath}\nTIMESTAMP: ${new Date().toISOString()}\nSTATUS: UNREGISTERED_ROUTE`;
+    const text = `VRPI_DIAGNOSTIC_ERR_404\nHOST: https://vrpitechsolutions.com\nTARGET: ${currentPath}\nTIMESTAMP: ${new Date().toISOString()}\nSTATUS: UNREGISTERED_ROUTE`;
     if (navigator.clipboard) {
       navigator.clipboard.writeText(text);
       setCopied(true);

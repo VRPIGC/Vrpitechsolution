@@ -225,7 +225,7 @@ export default function BlogPostPage({
     keywords: post?.content?.seo?.metaKeywords || post?.tags?.join(", "),
     ogImage: post?.image,
     canonical:
-      post?.content?.seo?.canonicalUrl || `https://vrpisc.com/blog/${targetId}`,
+      post?.content?.seo?.canonicalUrl || `https://vrpitechsolutions.com/blog/${targetId}`,
     skipSiteOverride: true,
   });
 

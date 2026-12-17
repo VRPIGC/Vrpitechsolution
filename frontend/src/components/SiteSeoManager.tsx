@@ -88,9 +88,9 @@ export default function SiteSeoManager() {
       metaDescription:
         "Enterprise digital engineering, AI systems, and scalable cloud architecture by VRPI Tech Solutions.",
       metaKeywords: "VRPI Tech Solutions, Digital Engineering",
-      ogImage: "https://vrpisc.com/og-image.png",
+      ogImage: "https://vrpitechsolutions.com/og-image.png",
       robots: "index, follow",
-      canonicalUrl: `https://vrpisc.com${cleanPath}`,
+      canonicalUrl: `https://vrpitechsolutions.com${cleanPath}`,
       customTags: [],
     };
 
@@ -172,7 +172,7 @@ export default function SiteSeoManager() {
         metaTitle: form.metaTitle.trim(),
         metaDescription: form.metaDescription.trim(),
         metaKeywords: form.metaKeywords.trim(),
-        ogImage: form.ogImage.trim() || "https://vrpisc.com/og-image.png",
+        ogImage: form.ogImage.trim() || "https://vrpitechsolutions.com/og-image.png",
         robots: form.robots || "index, follow",
         canonicalUrl: form.canonicalUrl?.trim() || "",
         customTags: (form.customTags || []).filter(
@@ -489,7 +489,7 @@ export default function SiteSeoManager() {
               type="text"
               value={form.canonicalUrl || ""}
               onChange={(e) => setForm({ ...form, canonicalUrl: e.target.value })}
-              placeholder={`https://vrpisc.com${form.routePath}`}
+              placeholder={`https://vrpitechsolutions.com${form.routePath}`}
               className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-800 focus:border-[#FA6400] focus:bg-white focus:outline-none"
             />
           </div>
@@ -503,7 +503,7 @@ export default function SiteSeoManager() {
               type="text"
               value={form.ogImage}
               onChange={(e) => setForm({ ...form, ogImage: e.target.value })}
-              placeholder="https://vrpisc.com/og-image.png"
+              placeholder="https://vrpitechsolutions.com/og-image.png"
               className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-800 focus:border-[#FA6400] focus:bg-white focus:outline-none"
             />
           </div>

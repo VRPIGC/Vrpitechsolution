@@ -9,5 +9,5 @@ Disallow: /*.json$
 Crawl-delay: 1
 
 # Host & Sitemap Declaration
-Host: https://vrpisc.com
-Sitemap: https://vrpisc.com/sitemap.xml
+Host: https://vrpitechsolutions.com
+Sitemap: https://vrpitechsolutions.com/sitemap.xml

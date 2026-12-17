@@ -138,3 +138,4 @@ export default async function handler(req: any, res: any) {
   res.setHeader("Cache-Control", "s-maxage=10, stale-while-revalidate=60");
   res.status(200).send(html);
 }
+

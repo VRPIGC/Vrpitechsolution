@@ -110,7 +110,7 @@ export default function App() {
     title: "VRPI TECH SOLUTIONS — Engineering the Digital Future",
     description:
       "We turn complexity into working software. Full-stack digital engineering partner building intelligent digital products, scalable software platforms, and cloud infrastructure.",
-    canonical: "https://vrpisc.com/",
+    canonical: "https://vrpitechsolutions.com/",
   });
 
   // Normalize legacy #/... URLs on initial load & initialize analytics

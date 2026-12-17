@@ -2,31 +2,31 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <!-- Core Main Pages -->
   <url>
-    <loc>https://vrpisc.com/</loc>
+    <loc>https://vrpitechsolutions.com/</loc>
     <lastmod>2026-11-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://vrpisc.com/services</loc>
+    <loc>https://vrpitechsolutions.com/services</loc>
     <lastmod>2026-11-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://vrpisc.com/about</loc>
+    <loc>https://vrpitechsolutions.com/about</loc>
     <lastmod>2026-11-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://vrpisc.com/blog</loc>
+    <loc>https://vrpitechsolutions.com/blog</loc>
     <lastmod>2026-11-02</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://vrpisc.com/contact</loc>
+    <loc>https://vrpitechsolutions.com/contact</loc>
     <lastmod>2026-11-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
@@ -34,25 +34,25 @@
 
   <!-- Technical Engineering Publications -->
   <url>
-    <loc>https://vrpisc.com/blog/embodied-ai-neuromorphic-2026</loc>
+    <loc>https://vrpitechsolutions.com/blog/embodied-ai-neuromorphic-2026</loc>
     <lastmod>2026-10-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vrpisc.com/blog/zero-downtime-kubernetes-mesh</loc>
+    <loc>https://vrpitechsolutions.com/blog/zero-downtime-kubernetes-mesh</loc>
     <lastmod>2026-10-14</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vrpisc.com/blog/zero-trust-cryptography-enclaves</loc>
+    <loc>https://vrpitechsolutions.com/blog/zero-trust-cryptography-enclaves</loc>
     <lastmod>2026-10-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vrpisc.com/blog/high-throughput-event-streaming</loc>
+    <loc>https://vrpitechsolutions.com/blog/high-throughput-event-streaming</loc>
     <lastmod>2026-10-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -60,13 +60,13 @@
 
   <!-- Legal & Compliance Pages -->
   <url>
-    <loc>https://vrpisc.com/privacy</loc>
+    <loc>https://vrpitechsolutions.com/privacy</loc>
     <lastmod>2026-11-02</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://vrpisc.com/terms</loc>
+    <loc>https://vrpitechsolutions.com/terms</loc>
     <lastmod>2026-11-02</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.5</priority>

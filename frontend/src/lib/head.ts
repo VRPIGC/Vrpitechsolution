@@ -26,8 +26,8 @@ export const DEFAULT_META: PageMetaOptions = {
   title: "VRPI TECH SOLUTIONS — Engineering the Digital Future",
   description:
     "We turn complexity into working software. Full-stack digital engineering partner building intelligent digital products, scalable software platforms, and cloud infrastructure.",
-  ogImage: "https://vrpisc.com/og-image.png",
-  canonical: "https://vrpisc.com/",
+  ogImage: "https://vrpitechsolutions.com/og-image.png",
+  canonical: "https://vrpitechsolutions.com/",
 };
 
 /**

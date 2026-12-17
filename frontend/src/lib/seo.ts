@@ -3,8 +3,8 @@ export const siteConfig = {
   legalName: "VR PI TECH SOLUTIONS LLP",
   description:
     "We turn complexity into working software. Full-stack digital engineering partner building intelligent digital products, scalable software platforms, and cloud infrastructure.",
-  url: "https://vrpisc.com",
-  ogImage: "https://vrpisc.com/og-image.png",
+  url: "https://vrpitechsolutions.com",
+  ogImage: "https://vrpitechsolutions.com/og-image.png",
   twitterHandle: "@vrpitech",
   foundingYear: 2021,
   contact: {
